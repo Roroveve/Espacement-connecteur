@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 — Tige chargée latéralement · FprEN 1995-1-1:2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <h1>Module 1 · Organe de type tige chargé latéralement</h1>
+  <a class="hub" href="index.html">← Accueil</a>
+</header>
+
+<main>
+<div class="carte">
+  <h2>Configuration</h2>
+
+  <h3 class="section">Organe</h3>
+  <label>Type d'organe</label>
+  <select id="organ">
+    <option value="pointeLisse">Pointe lisse</option>
+    <option value="pointeProf">Pointe profilée (annelée/torsadée)</option>
+    <option value="vis">Vis</option>
+    <option value="tigeBois">Tige avec filetage pour bois</option>
+    <option value="broche">Broche (goujon)</option>
+    <option value="boulon">Boulon</option>
+    <option value="tigeNerv">Tige nervurée</option>
+    <option value="agrafe">Agrafe (2 jambes = 2 pointes équiv.)</option>
+  </select>
+
+  <div class="ligne2">
+    <div><label>Diamètre d (mm)</label><input type="number" id="d" value="4" min="1" step="0.1"></div>
+    <div><label>Classe d'acier (fu,k)</label><select id="steel"></select></div>
+  </div>
+  <div class="ligne2">
+    <div class="masque" id="champD1"><label>d1/d (diamètre intérieur filetage)</label>
+      <select id="d1ratio"><option value="">Automatique (Tableau 11.7)</option><option value="0.55">0,55</option><option value="0.6">0,60</option><option value="0.65">0,65</option><option value="0.7">0,70</option><option value="0.76">0,76</option></select></div>
+    <div class="masque" id="champPredrill"><label>Préperçage</label>
+      <select id="predrill"><option value="non">Sans</option><option value="oui">Avec</option></select></div>
+  </div>
+
+  <h3 class="section">Assemblage</h3>
+  <label>Type d'assemblage</label>
+  <select id="shear">
+    <option value="simple">Simple cisaillement (2 éléments)</option>
+    <option value="double">Double cisaillement symétrique (3 éléments)</option>
+  </select>
+
+  <label>Élément 1 (côté charge / plaque)</label>
+  <select id="mat1"></select>
+  <div class="ligne3">
+    <div><label>ρk 1 (kg/m³)</label><input type="number" id="rho1" value="350"></div>
+    <div><label>th1 = t1 (mm)</label><input type="number" id="t1" value="40"></div>
+    <div><label>α1 (charge/fil °)</label><input type="number" id="alpha1" value="0"></div>
+  </div>
+
+  <label>Élément 2</label>
+  <select id="mat2"></select>
+  <div class="ligne3">
+    <div><label>ρk 2 (kg/m³)</label><input type="number" id="rho2" value="350"></div>
+    <div><label id="lblT2">th2 = t2 (mm)</label><input type="number" id="t2" value="40"></div>
+    <div><label>β2 (angle feuille °)</label><input type="number" id="beta2" value="0"></div>
+  </div>
+  <div class="aide" id="aideAcier">Pour l'acier : kplt = 1,0 (plaque interne) ou 0,5–1,0 selon t/d (plaque externe, encastrement ≥ 1d requis).</div>
+
+  <div class="ligne2">
+    <div><label>Angle β élément 1 (LVL/CLT °)</label><input type="number" id="beta1" value="0"></div>
+    <div><label>Épaisseur plaque acier t (si acier)</label><input type="number" id="tSteel" value="0" step="0.5"></div>
+  </div>
+
+  <h3 class="section">Multi-organes (§11.3.3)</h3>
+  <div class="ligne3">
+    <div><label>n0 (organes/file)</label><input type="number" id="n0" value="4" min="1" step="1"></div>
+    <div><label>n90 (files)</label><input type="number" id="n90" value="1" min="1" step="1"></div>
+    <div><label>a1 (mm)</label><input type="number" id="a1" value="56"></div>
+  </div>
+  <label><input type="checkbox" id="renf" style="width:auto"> Renforcement contre le fendage → nef = n0 (§11.3.6)</label>
+
+  <h3 class="section">Effet corde (§11.2.3.8)</h3>
+  <div class="ligne2">
+    <div><label>Type d'organe (krp,2)</label>
+      <select id="krp2">
+        <option value="none">Aucun effet corde</option>
+        <option value="tige">Tige (0)</option>
+        <option value="pointeLisse">Pointe ronde lisse / agrafe non revêtue (0,15)</option>
+        <option value="pointeCarree">Pointe carrée lisse (0,25)</option>
+        <option value="pointeProf">Pointe profilée / agrafe revêtue (0,50)</option>
+        <option value="vis">Vis / tige filetée bois / tige collée (1,00)</option>
+      </select></div>
+    <div><label>Fax,t,d calculée ou saisie (N)</label><input type="number" id="fax" value="0" min="0"></div>
+  </div>
+  <div class="aide">krp,1 = 0,25 (général) ou 0,40 (pointes profilées / agrafes revêtues). Fax,t,d = min(kmod/γR · max(Fpull,k ; Fw,k) ; Ft,k/γM2) — module 2 pour le détail.</div>
+
+  <h3 class="section">Actions (§5.2)</h3>
+  <div class="ligne2">
+    <div><label>Classe de service</label><select id="sc"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <div><label>Durée de chargement</label><select id="dur">
+      <option value="permanent">Permanente</option><option value="longterme">Long terme</option>
+      <option value="moyenterme">Moyen terme</option><option value="courterme" selected>Court terme</option>
+      <option value="instantanee">Instantanée</option></select></div>
+  </div>
+
+  <button class="calc" id="btn">Calculer la résistance</button>
+</div>
+
+<div>
+  <div class="carte" id="carteRes"><h2>Résultats</h2><div id="zoneRes" class="reference">Renseigner la configuration puis calculer.</div></div>
+</div>
+</main>
+
+<footer>Module 1 — §11.2.3 (modes a–f, effet corde), §11.3.3 (nef), Tableaux 11.3, 11.6, 11.7, 11.8, 11.9, 11.10, 5.4, 4.4.</footer>
+
+<script src="ec5-res.js"></script>
+<script>
+const MATS = {
+  SL:"Bois de structure (SL/ST)", PL:"Bois à lamelles parallèles (PL)", GL:"Lamellé-collé (GL/GST/BGL)",
+  CL:"Bois à lamelles croisées (CL/CLT)", LVL:"LVL/GLVL (grande face, résineux)", LVLC:"LVL-C/GLVL-C (grande face croisée)",
+  PW:"Contreplaqué (PW)", OSB:"OSB", RPB:"Panneau de particules résine (RPB)", HB:"Fibre dur (HB)",
+  MB:"Fibre mi-dur (MB)", SB:"Fibre tendre (SB)", GPB:"Plaque de plâtre (GPB)", GFB:"Plâtre fibré (GFB)",
+  CPB:"Particules ciment (CPB)", acier:"Plaque d'acier",
+};
+const STEEL_BY_ORGAN = {
+  pointeLisse: ["pointe"], pointeProf: ["pointe"], agrafe: ["agrafe"],
+  vis: ["visNT","visT","visIA","visIM"], tigeBois: ["tigeBois"],
+  broche: ["boulon46","boulon56","boulon58","boulon88"],
+  boulon: ["boulon46","boulon56","boulon58","boulon88"],
+  tigeNerv: ["nervuree500"],
+};
+const $ = (id) => document.getElementById(id);
+
+function fillMats() {
+  for (const sel of ["mat1","mat2"]) {
+    $(sel).innerHTML = "";
+    for (const [k,v] of Object.entries(MATS)) $(sel).appendChild(new Option(v,k));
+  }
+  $("mat1").value = "SL"; $("mat2").value = "SL";
+}
+fillMats();
+
+function fillSteels() {
+  const keys = STEEL_BY_ORGAN[$("organ").value];
+  $("steel").innerHTML = "";
+  keys.forEach(k => $("steel").appendChild(new Option(STEELS[k].label + ` — fu,k = ${STEELS[k].fu} N/mm²`, k)));
+}
+fillSteels();
+
+function visibilite() {
+  const o = $("organ").value;
+  $("champPredrill").classList.toggle("masque", !["pointeLisse","pointeProf","vis","tigeBois","broche","boulon"].includes(o));
+  $("champD1").classList.toggle("masque", !["vis","tigeBois"].includes(o));
+  const acier = $("mat1").value === "acier" || $("mat2").value === "acier";
+  $("lblT2").textContent = $("mat2").value === "acier" ? "Épaisseur plaque acier t2 (mm)" : "th2 = t2 (mm)";
+}
+["organ","mat1","mat2"].forEach(id => $(id).addEventListener("change", () => { fillSteels(); visibilite(); }));
+
+function lire() {
+  return {
+    organ: $("organ").value, steel: $("steel").value,
+    d: +$("d").value, d1ratio: $("d1ratio").value ? +$("d1ratio").value : null,
+    predrill: $("predrill").value === "oui",
+    doubleShear: $("shear").value === "double",
+    mat1: $("mat1").value, mat2: $("mat2").value,
+    rho1: +$("rho1").value, rho2: +$("rho2").value,
+    t1: +$("t1").value, t2: +$("t2").value,
+    alpha1: +$("alpha1").value, beta1: +$("beta1").value, beta2: +$("beta2").value,
+    tSteel: +$("tSteel").value,
+    n0: +$("n0").value, n90: +$("n90").value, a1: +$("a1").value,
+    renf: $("renf").checked,
+    krp2: $("krp2").value, fax: +$("fax").value,
+    sc: $("sc").value, dur: $("dur").value,
+  };
+}
+
+function kplt(t, d, externe) {
+  if (!externe) return 1.0;
+  if (t / d <= 0.5) return 0.5;
+  if (t / d > 1.0) return 1.0;
+  return 0.5 + (t / d - 0.5) * (0.5 / 0.5);
+}
+
+function calculer() {
+  const p = lire();
+  const My = Myk(p.organ, p.steel, p.d, p.d1ratio);
+  const km = kmod(p.sc, p.dur);
+
+  const cfg = (mat, side) => {
+    if (mat === "acier") {
+      const externe = (side === 1) === p.doubleShear ? (side === 1) : true; // simple: externe ; double: externes
+      const k = kplt(p.tSteel, p.d, true);
+      return { fh: 600 * k, note: `Acier — fh,k = kplt·600 = ${fmt(k)}·600 N/mm²`, rho: 0 };
+    }
+    return { fh: fhk(mat, p.organ, p.predrill, p.d, side === 1 ? p.rho1 : p.rho2,
+                     side === 1 ? p.alpha1 : 0, side === 1 ? p.beta1 : p.beta2,
+                     side === 1 ? p.t1 : p.t2, "flat") };
+  };
+  const c1 = cfg(p.mat1, 1), c2 = cfg(p.mat2, 2);
+
+  if (!c1.fh || !c2.fh || !My) {
+    $("zoneRes").innerHTML = `<div class="notice warn">Combinaison organe/matériau non couverte par le Tableau 11.6 (vérifier les paramètres : d, ρk, angles).</div>`;
+    return;
+  }
+
+  const th1 = p.mat1 === "acier" ? Math.min(p.t1, 1.0 * p.d) : (p.mat1 === "CL" || p.mat1 === "CLT") && p.doubleShear ? p.t1 / 2 : p.t1;
+  const th2 = p.mat2 === "acier" ? Math.min(p.t2, 1.0 * p.d) : (p.mat2 === "CL" || p.mat2 === "CLT") && p.doubleShear ? p.t2 / 2 : p.t2;
+
+  const modes = modesJohansen(c1.fh, c2.fh, th1, th2, My, p.d, p.doubleShear);
+  const FDk = Math.min(...Object.values(modes));
+  const req = thReq(c1.fh, c2.fh, My, p.d, p.doubleShear);
+
+  const eff = p.renf
+    ? { nef: p.n0, detail: "Renforcement : nef = n0 (§11.3.6)" }
+    : nef(p.n0, p.a1, p.d, p.organ, p.predrill, false);
+
+  const krp1 = (p.organ === "pointeProf" || p.organ === "agrafe") ? KRP1.profile : KRP1.general;
+  const FDd = FDk * km / GAMMA.R;
+  let Frpd = 0, ropeTxt = "Non prise en compte";
+  if (p.krp2 !== "none" && p.fax > 0) {
+    const v = Math.min(krp1 * p.fax, KRP2[p.krp2] * FDd);
+    Frpd = v; ropeTxt = `min(krp,1·Fax,t,d ; krp,2·FD,d) = min(${fmt(krp1 * p.fax)} ; ${fmt(KRP2[p.krp2] * FDd)}) N`;
+  }
+
+  const FvRd = FDd + Frpd;
+  const total = p.n90 * eff.nef * FvRd;
+
+  const modeNames = { a: "a — portance élément 1", b: "b — portance élément 2", c: "c — rotule + portance", d: "d — 2 rotules (él. 1)", e: "e — 2 rotules (él. 2)", f: "f — 2 rotules + écrouissage organe" };
+  let html = `
+    <div class="grille">
+      <div class="tuile"><div class="nom">fh,1,k</div><div class="val">${fmt(c1.fh, 1)} N/mm²</div><div class="det">${c1.note || MATS[p.mat1]}</div></div>
+      <div class="tuile"><div class="nom">fh,2,k</div><div class="val">${fmt(c2.fh, 1)} N/mm²</div><div class="det">${c2.note || MATS[p.mat2]}</div></div>
+      <div class="tuile"><div class="nom">My,k</div><div class="val">${fmt(My / 1000, 1)} N·m</div><div class="det">Tableau 11.7</div></div>
+      <div class="tuile"><div class="nom">β = fh,2/fh,1</div><div class="val">${fmt(c2.fh / c1.fh, 2)}</div><div class="det">Formule (11.15)</div></div>
+    </div>
+    <h2 style="margin-top:14px">Modes de rupture — Formule (11.14), FD,k par plan de cisaillement</h2>
+    <table class="res"><tr><th>Mode</th><th>FD,k (N)</th></tr>`;
+  for (const [m, v] of Object.entries(modes))
+    html += `<tr><td>${modeNames[m]}</td><td class="valeur">${fmt(v, 0)}${v === FDk ? " ← déterminant" : ""}</td></tr>`;
+  html += `</table>
+    <div class="grille" style="margin-top:12px">
+      <div class="tuile"><div class="nom">Fv,d = FD,d + Frp,d</div><div class="val">${fmt(FvRd, 0)} N</div><div class="det">FD,d = ${fmt(FDd, 0)} N — ${ropeTxt}</div></div>
+      <div class="tuile"><div class="nom">Fv,d par organe et plan</div><div class="val">${fmt(FvRd, 0)} N</div><div class="det">kmod = ${fmt(km)} ; γR = ${fmt(GAMMA.R)}</div></div>
+      <div class="tuile"><div class="nom">Résistance de l'assemblage</div><div class="val">${fmt(total, 0)} N</div><div class="det">n90 · nef · Fv,d (Formule 11.21) — ${fmt(p.n90)} × ${fmt(eff.nef, 2)}</div></div>
+    </div>
+    <div class="notice">nef — ${eff.detail}</div>
+    <table class="res"><tr><th>Profondeur</th><th>Valeur</th><th>Requise (mode f, Tableau 11.4)</th><th>Statut</th></tr>
+    <tr><td>th1</td><td>${fmt(th1)} mm</td><td>${fmt(req.th1req)} mm</td><td>${th1 >= req.th1req ? "✔ mode (f) assuré" : "✘ effet corde non admis (§11.2.3.3(1))"}</td></tr>
+    <tr><td>th2</td><td>${fmt(th2)} mm</td><td>${fmt(req.th2req)} mm</td><td>${th2 >= req.th2req ? "✔ mode (f) assuré" : "✘ effet corde non admis (§11.2.3.3(1))"}</td></tr></table>
+    <p class="reference">Fv,d = FD,d + Frp,d avec FD,d = kmod·FD,k/γR — Formules (11.13), (11.14), (11.19), (11.21). Assemblage : ${p.doubleShear ? "double cisaillement (modes a, b, d, f)" : "simple cisaillement (modes a–f)"}${p.organ === "agrafe" ? " — agrafe : 2 jambes = 2 pointes équivalentes par plan (§11.2.3.1(2))" : ""}.</p>`;
+  $("zoneRes").innerHTML = html;
+}
+$("btn").addEventListener("click", calculer);
+visibilite();
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2 — Tige chargée axialement · FprEN 1995-1-1:2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <h1>Module 2 · Organe de type tige chargé axialement</h1>
+  <a class="hub" href="index.html">← Accueil</a>
+</header>
+
+<main>
+<div class="carte">
+  <h2>Configuration</h2>
+
+  <label>Type d'organe</label>
+  <select id="organ">
+    <option value="pointeLisse">Pointe lisse</option>
+    <option value="pointeProf">Pointe profilée (annelée/torsadée)</option>
+    <option value="vis">Vis</option>
+    <option value="tigeBois">Tige avec filetage pour bois</option>
+    <option value="tigeColle">Tige collée</option>
+    <option value="agrafe">Agrafe</option>
+  </select>
+
+  <div class="ligne3">
+    <div><label>d (mm)</label><input type="number" id="d" value="8" min="1" step="0.1"></div>
+    <div><label>Classe d'acier</label><select id="steel"></select></div>
+    <div><label>lw — longueur d'arrachement (mm)</label><input type="number" id="lw" value="60"></div>
+  </div>
+
+  <label>Matériau de l'élément en bois</label>
+  <select id="mat"></select>
+  <div class="ligne3">
+    <div><label>ρk (kg/m³)</label><input type="number" id="rho" value="350"></div>
+    <div><label>ε — angle organe/fil (°)</label><input type="number" id="epsilon" value="90" min="0" max="90"></div>
+    <div class="masque" id="champLw2"><label>lw2 — pointe (mm)</label><input type="number" id="lw2" value="20"></div>
+  </div>
+  <div class="ligne3">
+    <div class="masque" id="champKscrew"><label>kscrew (défaut 8,2)</label><input type="number" id="kscrew" value="8.2" step="0.1"></div>
+    <div class="masque" id="champRev"><label>Agrafe</label><select id="revetu"><option value="non">Non revêtue</option><option value="oui">Revêtue</option></select></div>
+    <div class="masque" id="champHard"><label>Bois</label><select id="hardwood"><option value="non">Résineux</option><option value="oui">Feuillu</option></select></div>
+  </div>
+  <div class="ligne2 masque" id="champTete">
+    <div><label>dhead — diamètre de tête (mm)</label><input type="number" id="dhead" value="12" step="0.5"></div>
+    <div><label>t1 — épaisseur côté tête (mm)</label><input type="number" id="t1" value="40"></div>
+  </div>
+  <div class="aide" id="aideMat"></div>
+
+  <h3 class="section">Effort</h3>
+  <label>Sens de l'effort axial</label>
+  <select id="sens"><option value="traction">Traction (arrachement)</option><option value="compression">Compression (flambement de la vis)</option></select>
+
+  <h3 class="section">Assemblage multi-organes (§11.3.4)</h3>
+  <div class="ligne2">
+    <div><label>n — nombre d'organes</label><input type="number" id="n" value="8" min="1" step="1"></div>
+    <div><label>Type de groupe</label><select id="groupe">
+      <option value="bb10">Bois-bois, ≤ 10 vis → nef = n</option>
+      <option value="bb10p">Bois-bois, > 10 vis → nef = 0,9n</option>
+      <option value="renfC">Vis en renforcement compression → nef = n</option>
+      <option value="bm90">Bois-métal, 30° ≤ ε ≤ 90°, couple contrôlé → 0,9n</option>
+      <option value="autre">Autres cas → nef = n^0,9</option>
+    </select></div>
+  </div>
+
+  <h3 class="section">Actions (§5.2)</h3>
+  <div class="ligne2">
+    <div><label>Classe de service</label><select id="sc"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <div><label>Durée de chargement</label><select id="dur">
+      <option value="permanent">Permanente</option><option value="longterme">Long terme</option>
+      <option value="moyenterme">Moyen terme</option><option value="courterme" selected>Court terme</option>
+      <option value="instantanee">Instantanée</option></select></div>
+  </div>
+
+  <button class="calc" id="btn">Calculer la résistance axiale</button>
+</div>
+
+<div>
+  <div class="carte" id="carteRes"><h2>Résultats</h2><div id="zoneRes" class="reference">Renseigner la configuration puis calculer.</div></div>
+</div>
+</main>
+
+<footer>Module 2 — §11.2.2, §11.3.4 ; Tableaux 11.1, 11.2, 11.3, 11.7 ; Formules (11.1) à (11.12).</footer>
+
+<script src="ec5-res.js"></script>
+<script>
+const MATS = {
+  SL:"Bois de structure (SL/ST)", PL:"Bois à lamelles parallèles (PL)", GL:"Lamellé-collé (GL)",
+  CL:"Bois à lamelles croisées (CL/CLT)", LVL:"LVL/GLVL (grande face)", SWP:"Bois panneautés (SWP)",
+  PW:"Contreplaqué (PW)", OSB:"OSB", RPB:"Panneau de particules résine (RPB)",
+};
+const STEEL_BY_ORGAN = {
+  pointeLisse: ["pointe"], pointeProf: ["pointe"], agrafe: ["agrafe"],
+  vis: ["visNT","visT","visIA","visIM"], tigeBois: ["tigeBois"],
+  tigeColle: ["boulon46","boulon56","boulon58","boulon88"],
+};
+const $ = (id) => document.getElementById(id);
+function init() {
+  $("mat").innerHTML = "";
+  for (const [k,v] of Object.entries(MATS)) $("mat").appendChild(new Option(v,k));
+  $("mat").value = "SL";
+  upd();
+}
+function upd() {
+  const o = $("organ").value;
+  $("steel").innerHTML = "";
+  (STEEL_BY_ORGAN[o] || ["pointe"]).forEach(k => $("steel").appendChild(new Option(STEELS[k].label + ` — fu,k = ${STEELS[k].fu} N/mm²`, k)));
+  const isVis = o === "vis" || o === "tigeBois";
+  $("champKscrew").classList.toggle("masque", !isVis);
+  $("champHard").classList.toggle("masque", !isVis);
+  $("champLw2").classList.toggle("masque", !["pointeLisse","pointeProf"].includes(o));
+  $("champRev").classList.toggle("masque", o !== "agrafe");
+  $("champTete").classList.toggle("masque", !["pointeLisse","pointeProf","vis","tigeBois","agrafe"].includes(o));
+  const aide = {
+    pointeLisse: "Pointes lisses : arrachement uniquement pour durées instantanée à moyen terme (§11.2.2.3(2)) ; aucune résistance dans LVL/GLVL feuillus.",
+    pointeProf: "Pointes profilées 1,9 ≤ d ≤ 8 mm ; lw2 ≥ 6d requis (Tableau 11.2 A).",
+    vis: "Vis 3,5 ≤ d ≤ 22 mm avec 0,55 ≤ d1/d ≤ 0,76 ; lw ≥ 5d et lw ≥ partie filetée (Tableau 11.2 B.1).",
+    tigeBois: "Comme les vis (Tableau 11.2 B.1).",
+    tigeColle: "Tiges collées : fw,k = 4,0 N/mm² pour 30° ≤ ε ≤ 90°, produits §11.10.3.1 (Tableau 11.2 C).",
+    agrafe: "Agrafes 1,5 ≤ d ≤ 3,1 mm, lw ≥ 12d (Tableau 11.2 D.1) ; revêtues : kmod = 0,3 admis en permanence (§11.2.2.3(3)).",
+  }[o];
+  $("aideMat").textContent = aide || "";
+}
+$("organ").addEventListener("change", upd);
+["mat","sens"].forEach(id => $(id).addEventListener("change", upd));
+init();
+
+function lire() {
+  return {
+    organ: $("organ").value, steel: $("steel").value,
+    d: +$("d").value, lw: +$("lw").value, lw2: +$("lw2").value,
+    mat: $("mat").value, rho: +$("rho").value, epsilonDeg: +$("epsilon").value,
+    kscrew: +$("kscrew").value, revetu: $("revetu").value === "oui",
+    hardwood: $("hardwood").value === "oui",
+    dhead: +$("dhead").value, t1: +$("t1").value,
+    sens: $("sens").value, n: +$("n").value, groupe: $("groupe").value,
+    sc: $("sc").value, dur: $("dur").value,
+  };
+}
+
+function calculer() {
+  const p = lire();
+  const km = kmod(p.sc, p.dur);
+  const np = p.n, nefVal = p.groupe === "bb10" ? np : p.groupe === "bb10p" ? 0.9 * np : p.groupe === "renfC" ? np : p.groupe === "bm90" ? 0.9 * np : Math.pow(np, 0.9);
+
+  const fw = fwk({
+    organ: p.organ, d: p.d, lw: p.lw, rho: p.rho, mat: p.mat,
+    epsilonDeg: p.epsilonDeg, thetaDeg: 45, predrill: true,
+    lw2: p.lw2, kscrew: p.kscrew, revetu: p.revetu, hardwood: p.hardwood, np: 1,
+  });
+  const Fw = fw !== null ? Fwk(p.organ, p.d, p.lw, fw) : null;
+  const visOuRondelle = ["vis","tigeBois"].includes(p.organ);
+  const Fpull = Fpullk({ mat: p.mat === "CL" ? "SL" : p.mat, d: p.d, dhead: p.dhead, t1: p.t1, rho: p.rho, visOuRondelle });
+  const tr = ftK(p.steel, p.d, null);
+
+  if (!Fw) {
+    $("zoneRes").innerHTML = `<div class="notice warn">Domaine du Tableau 11.2 non respecté (longueur d'arrachement lw trop faible ou paramètres hors domaine).</div>`;
+    return;
+  }
+
+  let html = `<div class="grille">
+    <div class="tuile"><div class="nom">fw,k</div><div class="val">${fmt(fw, 2)} N/mm²</div><div class="det">Tableau 11.2</div></div>
+    <div class="tuile"><div class="nom">Fw,k (arrachement)</div><div class="val">${fmt(Fw, 0)} N</div><div class="det">Formule (11.3) : ${p.organ === "agrafe" ? "2·d·lw" : "π·d·lw"}·fw,k</div></div>`;
+  if (Fpull !== null) html += `<div class="tuile"><div class="nom">Fpull,k (traversée de tête)</div><div class="val">${fmt(Fpull, 0)} N</div><div class="det">Tableau 11.1 — dhead ≥ ${visOuRondelle ? "2,2d" : "1,8d"} requis</div></div>`;
+  html += `<div class="tuile"><div class="nom">Ft,k (acier)</div><div class="val">${fmt(tr.Ft, 0)} N</div><div class="det">Formule (11.4) — As = π·d1²/4, d1 = ${fmt(tr.d1, 2)} mm</div></div></div>`;
+
+  if (p.sens === "traction") {
+    const Fax = Math.min(km / GAMMA.R * Math.max(Fpull ?? 0, Fw), tr.Ft / GAMMA.M2);
+    html += `<div class="notice ok"><b>Fax,t,d par organe = min(kmod/γR · max(Fpull,k ; Fw,k) ; Ft,k/γM2)
+      = min(${fmt(km / GAMMA.R * Math.max(Fpull ?? 0, Fw), 0)} ; ${fmt(tr.Ft / GAMMA.M2, 0)}) = <b>${fmt(Fax, 0)} N</b> — Formule (11.1)</b></div>`;
+    html += `<div class="tuile" style="margin-top:10px"><div class="nom">Résistance du groupe (nef = ${fmt(nefVal, 2)})</div><div class="val">${fmt(nefVal * Fax, 0)} N</div><div class="det">§11.3.4</div></div>`;
+  } else {
+    const d1 = p.d * d1Ratio(p.d);
+    const fy = STEELS[p.steel].fu * 0.6;
+    const bc = Fck(p.d, d1, fy, p.lw, p.rho, p.epsilonDeg, false);
+    const Fwc = km / GAMMA.R * Fw;
+    const Faxc = Math.min(Fwc, bc.Fc / GAMMA.M1);
+    html += `<div class="grille">
+      <div class="tuile"><div class="nom">ch (module de fondation)</div><div class="val">${fmt(bc.ch, 1)} N/mm²</div><div class="det">Formule (11.11)</div></div>
+      <div class="tuile"><div class="nom">Npl,k</div><div class="val">${fmt(bc.Npl, 0)} N</div><div class="det">Formule (11.9)</div></div>
+      <div class="tuile"><div class="nom">Nki,k</div><div class="val">${fmt(bc.Nki, 0)} N</div><div class="det">Formule (11.10)</div></div>
+      <div class="tuile"><div class="nom">λ̄k → kc</div><div class="val">${fmt(bc.lam, 2)} → ${fmt(bc.kc, 2)}</div><div class="det">Formules (11.6)–(11.8)</div></div>
+      <div class="tuile"><div class="nom">Fc,k (flambement)</div><div class="val">${fmt(bc.Fc, 0)} N</div><div class="det">Formule (11.5)</div></div>
+      <div class="tuile"><div class="nom">Fax,c,d par organe</div><div class="val">${fmt(Faxc, 0)} N</div><div class="det">min(kmod/γR·Fw,k ; Fc,k/γM1) — Formule (11.2)</div></div>
+    </div>
+    <div class="notice ok" style="margin-top:10px"><b>Résistance du groupe (nef = ${fmt(nefVal, 2)}) = ${fmt(nefVal * Faxc, 0)} N</b> — §11.3.4</div>`;
+  }
+
+  let notes = "";
+  if (p.organ === "pointeLisse" && ["permanent","longterme"].includes(p.dur)) notes += "⚠ Pointes lisses : pas d'arrachement en chargement permanent/long terme (§11.2.2.3(2)). ";
+  if (p.organ === "pointeLisse" && ["LVL","LVLC"].includes(p.mat)) notes += "⚠ Pointes lisses : aucune résistance à l'arrachement dans LVL/GLVL feuillus (§11.2.2.3(2)). ";
+  if (notes) html += `<div class="notice warn">${notes}</div>`;
+  html += `<p class="reference">kmod = ${fmt(km)} ; γR = ${fmt(GAMMA.R)} ; γM1 = ${fmt(GAMMA.M1)} ; γM2 = ${fmt(GAMMA.M2)} (Tableau 4.4). Pointes fichées dans bois humide susceptible de sécher : multiplier Fw,k par 2/3 (§11.2.2.3(4)).</p>`;
+  $("zoneRes").innerHTML = html;
+}
+$("btn").addEventListener("click", calculer);
+</script>
+</body>
+</html>
