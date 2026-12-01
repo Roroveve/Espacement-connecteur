@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espacements des connecteurs — FprEN 1995-1-1:2025 §11.4</title>
+<style>
+  :root {
+    --bois: #8b5a2b; --bois-fonce: #5c3a1a; --fond: #f6f2ec; --carte: #ffffff;
+    --accent: #2e7d32; --alerte: #c62828; --gris: #6d6a66; --bord: #e2d9cc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--fond); color: #2c2825; }
+  header {
+    background: linear-gradient(135deg, var(--bois-fonce), var(--bois));
+    color: #fff; padding: 22px 28px;
+  }
+  header h1 { font-size: 1.45rem; font-weight: 600; }
+  header p { opacity: .9; font-size: .9rem; margin-top: 4px; }
+  main { display: grid; grid-template-columns: 400px 1fr; gap: 20px; padding: 20px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 18px; }
+  .carte h2 { font-size: 1rem; color: var(--bois-fonce); margin-bottom: 12px; border-bottom: 2px solid var(--bord); padding-bottom: 6px; }
+  label { display: block; font-size: .82rem; font-weight: 600; margin: 10px 0 4px; color: #4a443f; }
+  select, input[type=number] {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 6px;
+    font-size: .9rem; background: #fffdf9;
+  }
+  .champ { margin-bottom: 4px; }
+  .ligne2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .masque { display: none; }
+  .aide { font-size: .75rem; color: var(--gris); margin-top: 2px; font-style: italic; }
+  button.calc {
+    margin-top: 16px; width: 100%; padding: 11px; border: none; border-radius: 8px;
+    background: var(--accent); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer;
+  }
+  button.calc:hover { background: #256428; }
+  table.res { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  table.res th, table.res td { border: 1px solid var(--bord); padding: 8px 10px; font-size: .88rem; text-align: left; }
+  table.res th { background: #f1e8dc; color: var(--bois-fonce); }
+  table.res td.valeur { font-weight: 700; font-size: 1rem; color: var(--accent); white-space: nowrap; }
+  .badge { display: inline-block; background: #e8f0e9; color: var(--accent); border-radius: 12px;
+           padding: 2px 10px; font-size: .75rem; font-weight: 600; margin-left: 6px; }
+  .notice { border-left: 4px solid #f9a825; background: #fdf6e3; padding: 10px 12px; border-radius: 0 6px 6px 0;
+            font-size: .82rem; margin-top: 12px; }
+  .notice.warn { border-color: var(--alerte); background: #fdecea; }
+  .notice.ok { border-color: var(--accent); background: #e8f0e9; }
+  .reference { font-size: .78rem; color: var(--gris); margin-top: 10px; }
+  .grille-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+  .tuile { background: #faf6ef; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 12px; }
+  .tuile .nom { font-size: .72rem; color: var(--gris); }
+  .tuile .val { font-size: 1.25rem; font-weight: 700; color: var(--bois-fonce); }
+  .tuile .formule { font-size: .72rem; color: var(--gris); }
+  footer { text-align: center; font-size: .75rem; color: var(--gris); padding: 18px; }
+  details { margin-top: 10px; font-size: .85rem; }
+  summary { cursor: pointer; font-weight: 600; color: var(--bois-fonce); }
+  details p, details li { font-size: .8rem; color: #4a443f; margin: 6px 0 0 16px; }
+  .quinconce input { max-width: 120px; }
+  #resQuinconce { margin-top: 8px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🪵 Espacements des connecteurs — FprEN 1995-1-1:2025</h1>
+  <p>Détermination des espacements et distances de rive/extrémité minimaux selon le type d'organe et le matériau — §11.4, Tableaux 11.16 à 11.22</p>
+</header>
+
+<main>
+  <!-- ==================== ENTRÉES ==================== -->
+  <div class="carte">
+    <h2>1 · Configuration de l'assemblage</h2>
+
+    <label>Type d'organe d'assemblage</label>
+    <select id="organ"></select>
+
+    <div class="ligne2">
+      <div class="champ">
+        <label>Diamètre d <span id="lblD">(mm)</span></label>
+        <input type="number" id="d" value="4" min="1" step="0.1">
+      </div>
+      <div class="champ masque" id="champDcon">
+        <label>d<sub>con</sub> (mm)</label>
+        <input type="number" id="dcon" value="60" min="10" step="1">
+      </div>
+    </div>
+
+    <label>Matériau (Tableau 5.1)</label>
+    <select id="mat"></select>
+
+    <div class="champ masque" id="champFace">
+      <label>Face d'assemblage</label>
+      <select id="face">
+        <option value="flat">Grande face</option>
+        <option value="champ">Chant</option>
+        <option value="cross">Grande face — placages croisés (LVL-C / GLVL-C)</option>
+      </select>
+    </div>
+
+    <div class="champ masque" id="champRho">
+      <label>Masse volumique caractéristique ρ<sub>k</sub> (kg/m³)</label>
+      <input type="number" id="rho" value="350" min="200" max="1000" step="5">
+      <div class="aide">Coupures : ≤ 430 et ≤ 500 kg/m³ (Tableau 11.16) ; ≤ 500 pour les agrafes.</div>
+    </div>
+
+    <div class="champ masque" id="champPredrill">
+      <label>Préperçage</label>
+      <select id="predrill">
+        <option value="non">Sans préperçage</option>
+        <option value="oui">Avec préperçage</option>
+      </select>
+    </div>
+
+    <div class="champ masque" id="champPen">
+      <label>Longueur de pénétration côté pointe (LVL-C/GLVL-C grande face)</label>
+      <select id="pen10d">
+        <option value="oui">≥ 10d</option>
+        <option value="non">&lt; 10d</option>
+      </select>
+    </div>
+
+    <label>Type d'assemblage</label>
+    <select id="assembly">
+      <option value="wood">Bois–bois / bois-panneaux (général)</option>
+      <option value="metal">Bois–métal (pointes/vis)</option>
+      <option value="panel">Bois–panneau, pointes/vis d ≤ 6 mm (PW…CPB)</option>
+    </select>
+
+    <div class="champ masque" id="champSB">
+      <label>Panneau de fibres tendre (SB) — rôle</label>
+      <select id="sbElement">
+        <option value="1">SB en tant qu'élément 1</option>
+        <option value="2">SB en tant qu'élément 2</option>
+      </select>
+    </div>
+
+    <div class="champ masque" id="champTheta">
+      <label>Angle couronne/fil θ (agrafes)</label>
+      <input type="number" id="theta" value="45" min="0" max="90" step="5">
+    </div>
+
+    <h2 style="margin-top:18px">2 · Chargement</h2>
+
+    <label>Direction du chargement</label>
+    <select id="load">
+      <option value="lateral">Latéral (§11.4.2 à 11.4.3)</option>
+      <option value="axial">Axial, organe incliné (§11.4.4, Tableau 11.22)</option>
+    </select>
+
+    <div class="champ masque" id="champEps">
+      <label>Angle d'inclinaison ε par rapport au fil (°)</label>
+      <input type="number" id="epsilon" value="45" min="0" max="90" step="5">
+      <div class="aide">Le Tableau 11.22 distingue ε ≥ 5° (transversal dominant) et ε &lt; 5° (quasi-parallèle au fil).</div>
+    </div>
+
+    <button class="calc" id="btnCalc">Calculer les espacements minimaux</button>
+  </div>
+
+  <!-- ==================== RÉSULTATS ==================== -->
+  <div>
+    <div class="carte" id="carteRes">
+      <h2>Résultats <span class="badge" id="refTable"></span></h2>
+      <div id="zoneRes"></div>
+    </div>
+
+    <div class="carte" style="margin-top:16px">
+      <h2>Vérification en quinconce — Formule (11.34)</h2>
+      <p style="font-size:.8rem;color:var(--gris)">Pour des organes en quinconce : (a<sub>1,min,s</sub>/a<sub>1,min</sub>)² + (a<sub>2,min,s</sub>/a<sub>2,min</sub>)² ≥ 1, chaque rapport ≤ 1.</p>
+      <div class="ligne2 quinconce" style="margin-top:10px">
+        <div>
+          <label>a<sub>1,min,s</sub> proposé (mm)</label>
+          <input type="number" id="a1s" min="0" step="1">
+        </div>
+        <div>
+          <label>a<sub>2,min,s</sub> proposé (mm)</label>
+          <input type="number" id="a2s" min="0" step="1">
+        </div>
+      </div>
+      <button class="calc" id="btnQuinconce" style="margin-top:10px">Vérifier le quinconce</button>
+      <div id="resQuinconce"></div>
+    </div>
+
+    <div class="carte" style="margin-top:16px">
+      <h2>Rappel des règles</h2>
+      <ul style="font-size:.82rem;color:#4a443f;margin-left:16px;line-height:1.7">
+        <li><b>§11.4.2(3)</b> : organes en bois de bout (ε &lt; 15°) chargés latéralement → utiliser a1 dans le sens de l'effort.</li>
+        <li><b>§11.4.2(4)</b> : les règles latérales des pointes, agrafes, boulons et tiges s'appliquent aussi aux chargements axial et combiné.</li>
+        <li><b>§11.4.3</b> : quinconce — Formule (11.34), cf. courbes Figure 11.23.</li>
+        <li><b>§11.4.4(2)</b> : organes croisés → distance minimale 1,5d.</li>
+        <li><b>§11.4.5(1)</b> : espacements maximaux bois–bois : 40d parallèle au fil, 20d perpendiculaire.</li>
+        <li><b>§11.4.5(3)</b> : CLT — amax ≤ 500 mm (CLT–CLT/CLT–GL), 750 mm (acier–CLT), 1250 mm (équerres) ; panneau rainuré : vis d ≥ 6 mm, pointes profilées d ≥ 3 mm, amax ≤ 150 mm.</li>
+        <li><b>§11.3.12</b> : pointes/vis en bois de bout (ε &lt; 5°) — pénétration ≥ 10d, ≥ 3 organes, SC 1/SC 2.</li>
+      </ul>
+      <details>
+        <summary>Abréviations des matériaux (Tableau 5.1)</summary>
+        <p><b>SL/ST</b> bois de structure · <b>PL</b> bois à lamelles parallèles · <b>GL/GST/BGL</b> lamellé-collé / massif reconstitué · <b>CLT/SWP-C</b> bois à lamelles croisées · <b>LVL/GLVL</b> lamibois (placages parallèles/croisés) · <b>PW</b> contreplaqué · <b>OSB</b> · <b>HB/MB/SB</b> panneaux de fibres dur, mi-dur, tendre · <b>MDF</b> · <b>RPB/CPB</b> panneaux de particules (résine/ciment) · <b>GPB/GFB</b> plaques de plâtre (nue/fibrée).</p>
+      </details>
+      <details>
+        <summary>Définitions géométriques (Figure 11.21)</summary>
+        <p><b>a1 / a2</b> : espacement des organes parallèlement / perpendiculairement au fil · <b>a3,t / a3,c</b> : distance d'extrémité chargée / non chargée · <b>a4,t / a4,c</b> : distance de rive chargée / non chargée · <b>α</b> : angle entre l'effort et le fil · <b>θ</b> : angle entre la couronne d'agrafes et le fil.</p>
+      </details>
+    </div>
+  </div>
+</main>
+
+<footer>Application de dimensionnement indicatif — règles extraites du document « prNF EN 1995-1-1:2025 (F) », §11.4. Ne remplace pas la norme ni l'avis d'un ingénieur structure. Les Annexes Nationales peuvent modifier les valeurs recommandées.</footer>
+
+<script src="engine.js"></script>
+<script>
+const MAT_OPTS = {
+  "Bois massif et produits en bois": ["SL", "PL", "GL"],
+  "Panneaux à base de bois": ["PW", "OSB", "HB", "MB", "MDF", "RPB", "CPB", "SB"],
+  "Plâtre": ["GPB", "GFB"],
+  "Bois à lamelles croisées": ["CLT"],
+  "Lamibois": ["LVL"],
+};
+const $ = (id) => document.getElementById(id);
+
+function fillSelect(id, obj, groups) {
+  const sel = $(id);
+  if (groups) {
+    for (const [g, keys] of Object.entries(groups)) {
+      const og = document.createElement("optgroup"); og.label = g;
+      keys.forEach((k) => og.appendChild(new Option(obj[k].label, k)));
+      sel.appendChild(og);
+    }
+  } else {
+    for (const [k, v] of Object.entries(obj)) sel.appendChild(new Option(v.label, k));
+  }
+}
+fillSelect("organ", ORGANS);
+fillSelect("mat", MAT, MAT_OPTS);
+
+function visibilite() {
+  const mat = $("mat").value, organ = $("organ").value, load = $("load").value;
+  const m = MAT[mat];
+  $("champFace").classList.toggle("masque", !(m.clt || m.lvl));
+  $("face").options[2].disabled = !m.lvl;
+  if (!m.lvl && $("face").value === "cross") $("face").value = "flat";
+  $("champRho").classList.toggle("masque", !m.density);
+  const needDcon = organ === "anneau" || organ === "crampon";
+  $("champDcon").classList.toggle("masque", !needDcon);
+  $("lblD").textContent = needDcon ? "(d de l'organe, mm)" : "(mm)";
+  const predrillable = ["pointe", "vis", "tigeFilet", "broche", "boulon"].includes(organ);
+  $("champPredrill").classList.toggle("masque", !predrillable);
+  $("champPen").classList.toggle("masque", !(m.lvl && $("face").value === "cross"));
+  $("champSB").classList.toggle("masque", !(mat === "SB" && organ === "pointe"));
+  $("champTheta").classList.toggle("masque", !(organ === "agrafe" && ["SB","GPB","GFB","PW","OSB","HB","MB","MDF","RPB","CPB"].includes(mat)));
+  $("champEps").classList.toggle("masque", load !== "axial");
+}
+["organ", "mat", "load", "face"].forEach((id) => $(id).addEventListener("change", visibilite));
+visibilite();
+
+function lireEntrees() {
+  return {
+    organ: $("organ").value,
+    d: parseFloat($("d").value) || 0,
+    dcon: parseFloat($("dcon").value) || 0,
+    mat: $("mat").value,
+    face: $("face").value,
+    rho: parseFloat($("rho").value) || 350,
+    predrill: $("predrill").value === "oui",
+    pen10d: $("pen10d").value === "oui",
+    assembly: $("assembly").value,
+    sbElement: $("sbElement").value,
+    theta: parseFloat($("theta").value) || 0,
+    load: $("load").value,
+    epsilon: parseFloat($("epsilon").value) || 0,
+  };
+}
+
+function afficher() {
+  const inputs = lireEntrees();
+  const r = computeSpacings(inputs);
+  const zone = $("zoneRes");
+  $("refTable").textContent = "";
+  if (r.error) {
+    zone.innerHTML = `<div class="notice warn"><b>Cas non couvert.</b> ${r.error}</div>`;
+    return;
+  }
+  $("refTable").textContent = r.tableRef;
+  let html = `<p style="font-size:.83rem;color:var(--gris);margin-bottom:4px">
+    Organe : <b>${ORGANS[inputs.organ].label}</b>, d = ${fmtNum(inputs.d)} mm
+    ${inputs.organ === "anneau" || inputs.organ === "crampon" ? `, d<sub>con</sub> = ${fmtNum(inputs.dcon)} mm` : ""}
+    · Matériau : <b>${MAT[inputs.mat].label}</b>${inputs.load === "axial" ? " · chargement axial incliné" : ""}</p>`;
+  if (r.cond) html += `<div class="notice">${r.cond}</div>`;
+  html += `<div class="grille-res">`;
+  for (const v of r.values) {
+    html += `<div class="tuile">
+      <div class="nom">${v.name}</div>
+      <div class="val">${v.mm !== null ? fmtNum(v.mm) + " mm" : "—"}</div>
+      <div class="formule">${v.mm !== null ? v.raw : ""}</div>
+    </div>`;
+  }
+  html += `</div>`;
+  if (r.coefNote) html += `<div class="notice ok">${r.coefNote}</div>`;
+  if (r.warn) html += `<div class="notice warn">Vérifier le domaine d'application — ${r.cond || ""}</div>`;
+  if (MAT[inputs.mat].note) html += `<div class="notice">${MAT[inputs.mat].note}</div>`;
+  if (r.unit === "dcon") html += `<p class="reference">Multiples du diamètre du connecteur d<sub>con</sub>.</p>`;
+  if (r.extraCheck === "a1a2") {
+    const prod = round2(inputs.d * inputs.d * 25);
+    html += `<div class="notice">Condition additionnelle <b>a1 × a2 ≥ 25·d²</b> = ${fmtNum(prod)} mm² au centroïde des organes (note a du Tableau 11.22).</div>`;
+  }
+
+  // Espacements maximaux
+  const maxs = maxSpacings(inputs);
+  if (maxs.length) {
+    html += `<h2 style="margin-top:16px;font-size:.95rem;color:var(--bois-fonce)">Espacements maximaux applicables (§11.4.5)</h2>
+      <table class="res"><tr><th>Limite</th><th>Valeur</th><th>Référence</th></tr>`;
+    for (const mx of maxs) html += `<tr><td>${mx.name}</td><td class="valeur">${fmtNum(mx.mm)} mm</td><td>${mx.ref}</td></tr>`;
+    html += `</table>`;
+  }
+
+  // Pré-remplissage quinconce
+  const a1 = r.values[0].mm, a2 = r.values[1].mm;
+  if (a1 !== null) $("a1s").value = fmtNum(round1(a1));
+  if (a2 !== null) $("a2s").value = fmtNum(round1(a2));
+  $("resQuinconce").innerHTML = "";
+
+  html += `<p class="reference">Référence : ${r.tableRef} — Figure 11.21 pour les définitions. Valeurs minimales recommandées ; les Annexes Nationales peuvent différer.</p>`;
+  zone.innerHTML = html;
+}
+
+$("btnCalc").addEventListener("click", afficher);
+["d", "rho", "dcon"].forEach((id) => $(id).addEventListener("input", afficher));
+
+$("btnQuinconce").addEventListener("click", () => {
+  const r = computeSpacings(lireEntrees());
+  const out = $("resQuinconce");
+  if (r.error || r.values[0].mm === null || r.values[1].mm === null) {
+    out.innerHTML = `<div class="notice warn">Espacements minimaux de référence indisponibles pour cette configuration.</div>`;
+    return;
+  }
+  const a1s = parseFloat($("a1s").value), a2s = parseFloat($("a2s").value);
+  if (!(a1s > 0) || !(a2s > 0)) {
+    out.innerHTML = `<div class="notice warn">Renseigner a<sub>1,min,s</sub> et a<sub>2,min,s</sub>.</div>`;
+    return;
+  }
+  const chk = checkStagger(r.values[0].mm, r.values[1].mm, a1s, a2s);
+  out.innerHTML = chk.ok
+    ? `<div class="notice ok"><b>Quinconce admissible.</b> (a1s/a1)² + (a2s/a2)² = ${fmtNum(chk.val)} ≥ 1 ✔</div>`
+    : `<div class="notice warn"><b>Quinconce non admissible.</b> (a1s/a1)² + (a2s/a2)² = ${fmtNum(chk.val)} &lt; 1 ✘ — ou un rapport dépasse 1. Formule : ${chk.formula}</div>`;
+});
+
+afficher();
+</script>
+</body>
+</html>
