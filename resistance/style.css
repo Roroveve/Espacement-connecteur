@@ -1,0 +1,126 @@
+:root {
+  --bleu: #1a56a0; --bleu-fonce: #103a6e; --bleu-clair: #eaf2fb;
+  --bois: #8b5a2b; --bois-fonce: #5c3a1a; --bois-clair: #f3e9dc;
+  --fond: #eef1f5; --carte: #ffffff; --bord: #d8dee7;
+  --vert: #1e8e3e; --vert-clair: #e6f4ea; --rouge: #c5221f; --rouge-clair: #fce8e6;
+  --orange: #e37400; --gris: #5f6368; --champ: #fdf9e7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--fond); color: #202124; font-size: 15px; }
+
+/* ---------- Barre supérieure ---------- */
+header.app {
+  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu));
+  color: #fff; padding: 14px 26px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(16,58,110,.25);
+}
+header.app h1 { font-size: 1.18rem; font-weight: 600; flex: 1; }
+header.app .sous { display: block; font-size: .78rem; font-weight: 400; opacity: .85; }
+header.app a.hub { color: #cfe3f7; font-size: .82rem; text-decoration: none; border: 1px solid #7ea8d4; border-radius: 8px; padding: 6px 14px; transition: background .15s; }
+header.app a.hub:hover { background: rgba(255,255,255,.12); }
+header.app button.print { background: #fff; color: var(--bleu-fonce); border: none; border-radius: 8px; padding: 6px 14px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+header.app button.print:hover { background: #e8f0fa; }
+
+/* ---------- Structure 3 colonnes ---------- */
+main { max-width: 1500px; margin: 0 auto; padding: 18px; }
+.colonnes { display: grid; grid-template-columns: 300px 320px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 1150px) { .colonnes { grid-template-columns: 1fr 1fr; } .col-schem { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .colonnes { grid-template-columns: 1fr; } }
+
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.carte > h2 {
+  font-size: .95rem; color: #fff; background: var(--bleu); margin: -16px -18px 12px;
+  padding: 8px 18px; border-radius: 12px 12px 0 0; font-weight: 600; letter-spacing: .02em;
+}
+.carte > h2 .num { background: rgba(255,255,255,.22); border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-size: .8rem; }
+
+label { display: block; font-size: .78rem; font-weight: 600; margin: 10px 0 3px; color: #3c4043; }
+select, input[type=number] {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--bord); border-radius: 7px;
+  font-size: .87rem; background: var(--champ); color: #202124; outline: none;
+}
+select:focus, input[type=number]:focus { border-color: var(--bleu); box-shadow: 0 0 0 2px rgba(26,86,160,.15); }
+.ligne2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ligne3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.masque { display: none !important; }
+.aide { font-size: .74rem; color: var(--gris); margin-top: 4px; font-style: italic; line-height: 1.4; }
+h3.section { font-size: .8rem; color: var(--bleu); margin: 16px 0 2px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--bleu-clair); padding-bottom: 3px; }
+
+button.calc {
+  margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 9px;
+  background: var(--bleu); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(26,86,160,.3); transition: background .15s;
+}
+button.calc:hover { background: var(--bleu-fonce); }
+button.secondaire { margin-top: 8px; width: 100%; padding: 9px; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); border-radius: 9px; font-size: .85rem; font-weight: 600; cursor: pointer; }
+button.secondaire:hover { background: var(--bleu-clair); }
+
+/* ---------- Schéma ---------- */
+.schema svg { width: 100%; height: auto; display: block; }
+
+/* ---------- Résultats ---------- */
+.taux { margin: 6px 0 12px; }
+.taux .barre { background: #e0e0e0; border-radius: 8px; height: 22px; overflow: hidden; position: relative; }
+.taux .remplissage { height: 100%; border-radius: 8px; background: var(--vert); transition: width .3s; min-width: 2px; }
+.taux .remplissage.warn { background: var(--orange); }
+.taux .remplissage.ko { background: var(--rouge); }
+.taux .libelle { display: flex; justify-content: space-between; font-size: .78rem; color: var(--gris); margin-bottom: 3px; }
+.taux .libelle b { font-size: .85rem; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.tuile { background: #f8fafc; border: 1px solid var(--bord); border-radius: 9px; padding: 10px 12px; }
+.tuile .nom { font-size: .72rem; color: var(--gris); }
+.tuile .val { font-size: 1.25rem; font-weight: 700; color: var(--bleu-fonce); }
+.tuile .det { font-size: .71rem; color: var(--gris); }
+.tuile.verte { background: var(--vert-clair); border-color: #b7e1c3; }
+.tuile.verte .val { color: var(--vert); }
+.tuile.rouge { background: var(--rouge-clair); border-color: #f5c6c2; }
+.tuile.rouge .val { color: var(--rouge); }
+
+table.res { width: 100%; border-collapse: collapse; margin-top: 8px; }
+table.res th, table.res td { border: 1px solid var(--bord); padding: 6px 10px; font-size: .82rem; text-align: left; }
+table.res th { background: var(--bleu-clair); color: var(--bleu-fonce); }
+td.valeur { font-weight: 700; color: var(--bleu); white-space: nowrap; }
+tr.det .valeur { color: var(--vert); }
+
+.notice { border-left: 4px solid #f9ab00; background: #fef7e0; padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: .8rem; margin-top: 12px; line-height: 1.45; }
+.notice.warn { border-color: var(--rouge); background: var(--rouge-clair); }
+.notice.ok { border-color: var(--vert); background: var(--vert-clair); }
+
+/* ---------- Note de calcul ---------- */
+.note { background: #fff; }
+.note h2 { background: var(--bois) !important; }
+.note-intro { font-size: .8rem; color: var(--gris); margin-bottom: 10px; line-height: 1.5; }
+.nsec { margin-bottom: 14px; }
+.nsec > h3 { font-size: .85rem; color: var(--bois-fonce); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.nsec > h3 .ref { font-size: .68rem; background: var(--bois-clair); color: var(--bois-fonce); border-radius: 10px; padding: 1px 9px; font-weight: 600; }
+.nsec table { width: 100%; border-collapse: collapse; }
+.nsec td { padding: 4px 8px; font-size: .8rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+.nsec td.f { font-family: Cambria, "Times New Roman", serif; font-style: italic; width: 42%; }
+.nsec td.c { font-family: Consolas, monospace; font-size: .76rem; color: #444; }
+.nsec td.r { font-weight: 700; color: var(--vert); white-space: nowrap; text-align: right; }
+.nsec tr.final td { background: var(--vert-clair); font-size: .86rem; }
+.nsec tr.final td.r { font-size: .95rem; }
+
+/* ---------- Hub ---------- */
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 24px; max-width: 1400px; margin: 0 auto; }
+.hub-card { display: block; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 18px; text-decoration: none; color: inherit; transition: transform .12s, box-shadow .12s; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.hub-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(16,58,110,.16); }
+.hub-card .visuel { background: var(--bleu-clair); border-radius: 10px; padding: 10px; margin-bottom: 12px; text-align: center; }
+.hub-card .visuel svg { height: 74px; width: auto; }
+.hub-card h2 { color: var(--bleu-fonce); font-size: 1.02rem; margin-bottom: 6px; }
+.hub-card p { font-size: .82rem; color: #4a4d52; line-height: 1.5; }
+.hub-card .tag { display: inline-block; margin-top: 10px; font-size: .71rem; background: var(--bleu-clair); color: var(--bleu); border-radius: 12px; padding: 3px 11px; font-weight: 600; }
+
+footer { text-align: center; font-size: .74rem; color: var(--gris); padding: 18px 12px 26px; line-height: 1.6; }
+
+/* ---------- Impression : la note de calcul uniquement ---------- */
+@media print {
+  body { background: #fff; font-size: 11px; }
+  header.app { display: none; }
+  main { max-width: none; padding: 0; }
+  .colonnes, .ecran-seul, footer, button.calc, button.secondaire { display: none !important; }
+  .carte { box-shadow: none; border: none; padding: 0; margin: 0; }
+  .note h2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nsec tr.final td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nsec { break-inside: avoid; }
+}
