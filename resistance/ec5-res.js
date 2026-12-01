@@ -55,93 +55,130 @@ function d1Ratio(d) {
 }
 
 /* ---------- Portance locale fh,k — Tableau 11.6 ---------- */
-/* mat: clé du matériau de l'élément ; organ: type d'organe */
+/* Renvoie { fh, formule, calcul } ; mat: clé du matériau ; organ: type d'organe */
 function fhk(mat, organ, predrill, d, rho, alphaDeg, betaDeg, th, face) {
   const a = (alphaDeg ?? 0) * DEG, b = (betaDeg ?? 0) * DEG;
   const isNail = organ === "pointeLisse" || organ === "pointeProf" || organ === "agrafe";
   const isScrew = organ === "vis" || organ === "tigeBois";
   const isDowel = organ === "broche" || organ === "boulon" || organ === "tigeNerv";
+  const R = (fh, formule, calcul) => ({ fh, formule, calcul });
 
   const base = 0.082 * rho * Math.pow(d, -0.3);
   const baseP = 0.082 * (1 - 0.01 * d) * rho;
+  const fBase = predrill ? "0,082\u00b7(1 \u2212 0,01\u00b7d)\u00b7\u03c1k" : "0,082\u00b7\u03c1k\u00b7d^\u22120,3";
+  const vBase = predrill ? `0,082\u00b7(1 \u2212 0,01\u00b7${fr2(d)})\u00b7${rho}` : `0,082\u00b7${rho}\u00b7${fr2(d)}^\u22120,3`;
+  const vBaseVal = predrill ? baseP : base;
 
   if (isNail || (isDowel && d <= 8)) {
     switch (mat) {
-      case "SL": case "PL": case "CL":
-        return predrill ? baseP : base;
-      case "LVL": { // grande face
-        const k1 = 1; // résineux, LVL-P/GLVL-P
+      case "SL": case "PL": case "GL":
+        return R(predrill ? baseP : base, fBase, vBase);
+      case "LVL": {
+        const k1 = 1;
         const denom = predrill ? (Math.sin(a) ** 2 + k1 * Math.cos(a) ** 2) : 1;
-        return (predrill ? baseP : base) / denom;
+        const f = predrill ? fBase + " / (sin\u00b2\u03b1 + k1\u00b7cos\u00b2\u03b1)" : fBase;
+        const c = predrill ? `${vBase} / (sin\u00b2${alphaDeg}\u00b0 + 1\u00b7cos\u00b2${alphaDeg}\u00b0)` : vBase;
+        return R(vBaseVal / denom, f, c);
       }
-      case "LVLC": { // grande face placages croisés
+      case "LVLC": {
         const k1 = d >= 3 ? d / (d - 2) : 3;
         const denom = predrill ? (Math.sin(a) ** 2 + k1 * Math.cos(a) ** 2) : 1;
-        return (predrill ? baseP : base) / denom;
+        return R(vBaseVal / denom, predrill ? fBase + " / (sin\u00b2\u03b1 + k1\u00b7cos\u00b2\u03b1)" : fBase,
+                 predrill ? `${vBase} / (sin\u00b2${alphaDeg}\u00b0 + ${fr2(k1)}\u00b7cos\u00b2${alphaDeg}\u00b0)` : vBase);
       }
-      case "CLT": { // B.3 SWP-C / chant de CLT (pointes) ; grande face CLT via D.3
-        if (face === "champ") return Math.pow(d, -0.5) * Math.pow(rho / 350, 1.05) * 20;
-        return Math.pow(d, -0.5) * Math.pow(rho / 350, 1.05) * 52;
+      case "CLT": {
+        const v = face === "champ" ? 20 : 52;
+        return R(Math.pow(d, -0.5) * Math.pow(rho / 350, 1.05) * v,
+                 `${v}\u00b7d^\u22120,5\u00b7(\u03c1k/350)^1,05`,
+                 `${v}\u00b7${fr2(d)}^\u22120,5\u00b7(${rho}/350)^1,05`);
       }
       case "PW":
-        return predrill ? 0.11 * (1 - 0.01 * d) * rho : 0.11 * rho * Math.pow(d, -0.3);
+        return R(predrill ? 0.11 * (1 - 0.01 * d) * rho : 0.11 * rho * Math.pow(d, -0.3),
+                 predrill ? "0,11\u00b7(1 \u2212 0,01\u00b7d)\u00b7\u03c1k" : "0,11\u00b7\u03c1k\u00b7d^\u22120,3",
+                 predrill ? `0,11\u00b7(1 \u2212 0,01\u00b7${fr2(d)})\u00b7${rho}` : `0,11\u00b7${rho}\u00b7${fr2(d)}^\u22120,3`);
       case "OSB": case "RPB":
-        return predrill ? 50 * Math.pow(d, -0.6) * Math.pow(th, 0.2) : 65 * Math.pow(d, -0.7) * Math.pow(th, 0.1);
-      case "SB":
-        if (rho < 150) return 1.5e-4 * Math.pow(d, -0.75) * rho * rho;
-        return 2.2e-4 * Math.pow(d, -0.75) * rho * rho;
+        return R(predrill ? 50 * Math.pow(d, -0.6) * Math.pow(th, 0.2) : 65 * Math.pow(d, -0.7) * Math.pow(th, 0.1),
+                 predrill ? "50\u00b7d^\u22120,6\u00b7th^0,2" : "65\u00b7d^\u22120,7\u00b7th^0,1",
+                 predrill ? `50\u00b7${fr2(d)}^\u22120,6\u00b7${fr2(th)}^0,2` : `65\u00b7${fr2(d)}^\u22120,7\u00b7${fr2(th)}^0,1`);
+      case "SB": {
+        const v = rho < 150 ? 1.5e-4 : 2.2e-4;
+        return R(v * Math.pow(d, -0.75) * rho * rho,
+                 `${v === 1.5e-4 ? "1,5" : "2,2"}\u00d710\u207b\u2074\u00b7d^\u22120,75\u00b7\u03c1k\u00b2`,
+                 `${v === 1.5e-4 ? "1,5" : "2,2"}\u00d710\u207b\u2074\u00b7${fr2(d)}^\u22120,75\u00b7${rho}\u00b2`);
+      }
       case "HB":
-        return 30 * Math.pow(d, -0.3) * Math.pow(th, 0.6);
-      case "GPB": return Math.pow(d, -0.6) * 3.9 * Math.pow(th, 0.7);
-      case "GFB": return Math.pow(d, -0.6) * 23 * Math.pow(th, 0.3);
-      case "CPB": return (75 + 1.9 * d) * Math.pow(d, -0.5) + d / 10;
-      default: return null;
+        return R(30 * Math.pow(d, -0.3) * Math.pow(th, 0.6), "30\u00b7d^\u22120,3\u00b7th^0,6", `30\u00b7${fr2(d)}^\u22120,3\u00b7${fr2(th)}^0,6`);
+      case "GPB": return R(Math.pow(d, -0.6) * 3.9 * Math.pow(th, 0.7), "3,9\u00b7d^\u22120,6\u00b7th^0,7", `3,9\u00b7${fr2(d)}^\u22120,6\u00b7${fr2(th)}^0,7`);
+      case "GFB": return R(Math.pow(d, -0.6) * 23 * Math.pow(th, 0.3), "23\u00b7d^\u22120,6\u00b7th^0,3", `23\u00b7${fr2(d)}^\u22120,6\u00b7${fr2(th)}^0,3`);
+      case "CPB": return R((75 + 1.9 * d) * Math.pow(d, -0.5) + d / 10, "(75 + 1,9\u00b7d)\u00b7d^\u22120,5 + d/10", `(75 + 1,9\u00b7${fr2(d)})\u00b7${fr2(d)}^\u22120,5 + ${fr2(d)}/10`);
+      default: return R(null, "", "");
     }
   }
 
   if (isScrew) {
     switch (mat) {
-      case "SL": case "PL": case "CL": {
+      case "SL": case "PL": case "GL": {
         const denom = 2.5 * Math.cos(a) ** 2 + Math.sin(a) ** 2;
-        return (predrill ? baseP : base) / denom;
+        return R((predrill ? baseP : base) / denom,
+                 `(${fBase}) / (2,5\u00b7cos\u00b2\u03b1 + sin\u00b2\u03b1)`,
+                 `(${vBase}) / (2,5\u00b7cos\u00b2${alphaDeg}\u00b0 + sin\u00b2${alphaDeg}\u00b0)`);
       }
       case "LVL": case "LVLC": {
         const k2 = mat === "LVL" ? 1 : Math.min(d / (d - 2), 3);
-        const k90 = 1; // résineux grande face (sin²β + k2cos²β simplifié pour LVL-P)
+        const k90 = 1;
         const denom = (Math.sin(b) ** 2 + k2 * Math.cos(b) ** 2) * (Math.sin(a) ** 2 + 2.5 * Math.cos(a) ** 2);
-        return (predrill ? baseP : base) / denom / (mat === "LVL" ? 1 : 1);
+        return R((predrill ? baseP : base) / denom,
+                 `(${fBase}) / [(sin\u00b2\u03b2 + k2\u00b7cos\u00b2\u03b2)\u00b7(2,5\u00b7cos\u00b2\u03b1 + sin\u00b2\u03b1)]`,
+                 `(${vBase}) / [(sin\u00b2${betaDeg}\u00b0 + ${fr2(k2)}\u00b7cos\u00b2${betaDeg}\u00b0)\u00b7(2,5\u00b7cos\u00b2${alphaDeg}\u00b0 + sin\u00b2${alphaDeg}\u00b0)]`);
       }
-      case "CLT": {
-        // C.3 : produits autres → voir pointes ; grande face CLT : D.3 (34)
-        return 0.057 * Math.pow(rho, 1.12) * Math.pow(d, -0.32) /
-               (1.075 * Math.sin(2 * a) ** 2 + Math.cos(2 * a) ** 2 + 0.05 * (alphaDeg / 90));
+      case "CLT":
+        return R(0.057 * Math.pow(rho, 1.12) * Math.pow(d, -0.32) /
+               (1.075 * Math.sin(2 * a) ** 2 + Math.cos(2 * a) ** 2 + 0.05 * (alphaDeg / 90)),
+               "0,057\u00b7\u03c1k^1,12\u00b7d^\u22120,32 / (1,075\u00b7sin\u00b22\u03b1 + cos\u00b22\u03b1 + 0,05\u00b7\u03b1/90)",
+               `0,057\u00b7${rho}^1,12\u00b7${fr2(d)}^\u22120,32 / (1,075\u00b7sin\u00b2${2 * alphaDeg}\u00b0 + cos\u00b2${2 * alphaDeg}\u00b0 + 0,05\u00b7${alphaDeg}/90)`);
+      case "PW": case "OSB": case "RPB": case "HB": case "SB": case "GPB": case "GFB": case "CPB": {
+        const r = fhk(mat, "pointeProf", predrill, d, rho, 0, 0, th, face);
+        return R(r.fh, r.formule + " (r\u00e8gles pointes, Annexe C.3)", r.calcul);
       }
-      case "PW": case "OSB": case "RPB": case "HB": case "SB": case "GPB": case "GFB": case "CPB":
-        return fhk(mat, "pointeProf", predrill, d, rho, 0, 0, th, face); // C.3 : règles pointes
-      default: return null;
+      default: return R(null, "", "");
     }
   }
 
-  if (isDowel) { // broches, boulons, tiges d > 8 mm — avec préperçage
+  if (isDowel) {
     const baseD = 0.082 * (1 - 0.01 * d) * rho;
+    const k90 = 1.35 + 0.015 * d;
     switch (mat) {
-      case "SL": case "PL": case "CL": {
-        const k90 = 1.35 + 0.015 * d; // résineux
-        return baseD / (k90 * Math.sin(a) ** 2 + Math.cos(a) ** 2);
-      }
+      case "SL": case "PL": case "GL":
+        return R(baseD / (k90 * Math.sin(a) ** 2 + Math.cos(a) ** 2),
+                 "0,082\u00b7(1 \u2212 0,01\u00b7d)\u00b7\u03c1k / (k90\u00b7sin\u00b2\u03b1 + cos\u00b2\u03b1)",
+                 `0,082\u00b7(1 \u2212 0,01\u00b7${fr2(d)})\u00b7${rho} / (${fr2(k90)}\u00b7sin\u00b2${alphaDeg}\u00b0 + cos\u00b2${alphaDeg}\u00b0)`);
       case "LVL": case "LVLC": {
-        const k90 = 1.15 + 0.015 * d;
+        const k90l = 1.15 + 0.015 * d;
         const k4 = mat === "LVL" ? d / (d - 2) : 1.4;
-        return baseD / ((k90 * Math.sin(a) ** 2 + Math.cos(a) ** 2) * (Math.sin(b) ** 2 + k4 * Math.cos(b) ** 2));
+        return R(baseD / ((k90l * Math.sin(a) ** 2 + Math.cos(a) ** 2) * (Math.sin(b) ** 2 + k4 * Math.cos(b) ** 2)),
+                 "0,082\u00b7(1 \u2212 0,01\u00b7d)\u00b7\u03c1k / [(k90\u00b7sin\u00b2\u03b1 + cos\u00b2\u03b1)\u00b7(sin\u00b2\u03b2 + k4\u00b7cos\u00b2\u03b2)]",
+                 `0,082\u00b7(1 \u2212 0,01\u00b7${fr2(d)})\u00b7${rho} / [(${fr2(k90l)}\u00b7sin\u00b2${alphaDeg}\u00b0 + cos\u00b2${alphaDeg}\u00b0)\u00b7(sin\u00b2${betaDeg}\u00b0 + ${fr2(k4)}\u00b7cos\u00b2${betaDeg}\u00b0)]`);
       }
       case "CLT":
-        return 38.5 * (1 - 0.015 * d) / (1.6 * Math.sin(a) ** 2 + Math.cos(a) ** 2);
-      case "PW": case "HB":
-        return fhk(mat, "pointeProf", true, d, rho, 0, 0, th, face); // D.2 : pointes prépercées
-      default: return null;
+        return R(38.5 * (1 - 0.015 * d) / (1.6 * Math.sin(a) ** 2 + Math.cos(a) ** 2),
+                 "38,5\u00b7(1 \u2212 0,015\u00b7d) / (1,6\u00b7sin\u00b2\u03b1 + cos\u00b2\u03b1)",
+                 `38,5\u00b7(1 \u2212 0,015\u00b7${fr2(d)}) / (1,6\u00b7sin\u00b2${alphaDeg}\u00b0 + cos\u00b2${alphaDeg}\u00b0)`);
+      case "PW": case "HB": {
+        const r = fhk(mat, "pointeProf", true, d, rho, 0, 0, th, face);
+        return R(r.fh, r.formule + " (r\u00e8gles pointes pr\u00e9perc\u00e9es, Annexe D.2)", r.calcul);
+      }
+      default: return R(null, "", "");
     }
   }
-  return null;
+  return R(null, "", "");
+}
+function fhkInfo(mat, organ, predrill, d, rho, alphaDeg, betaDeg, th, acierExterne) {
+  if (mat === "acier") {
+    const k = kplt(th, d, acierExterne);
+    return { fh: 600 * k, formule: "kplt\u00b7600", calcul: `${fr2(k)}\u00b7600 N/mm\u00b2 (acier, plaque ${acierExterne ? "externe" : "interne"}, t/d = ${fr2(th / d)})`, note: `Acier \u2014 kplt = ${fr2(k)}` };
+  }
+  const r = fhk(mat, organ, predrill, d, rho, alphaDeg, betaDeg, th, "flat");
+  return { ...r, note: null };
 }
 
 /* ---------- Effet corde — Tableaux 11.8 / 11.9 ---------- */
@@ -308,7 +345,85 @@ function Fck(d, d1, fy, lw, rho, epsilonDeg, encastree) {
   return { Fc: kc * Npl, ch, Npl, Nki, lam, kc };
 }
 
+const fr2 = (x) => { const v = round2(x); return Number.isInteger(v) ? String(v) : String(v).replace(".", ","); };
+const fr1 = (x) => { const v = round1(x); return Number.isInteger(v) ? String(v) : String(v).replace(".", ","); };
 const round1 = (x) => Math.round(x * 10) / 10;
 const round2 = (x) => Math.round(x * 100) / 100;
 const round3 = (x) => Math.round(x * 1000) / 1000;
 const fmt = (x, n = 1) => (x === null || x === undefined || !isFinite(x)) ? "—" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: n });
+
+/* ---------- Matériaux (Tableau 5.1) et plaque acier ---------- */
+const MATS = {
+  SL: "Bois de structure (SL/ST)", PL: "Bois à lamelles parallèles (PL)",
+  GL: "Lamellé-collé (GL/GST/BGL)", CL: "Bois à lamelles croisées (CL/CLT)",
+  LVL: "LVL/GLVL (grande face, résineux)", LVLC: "LVL-C/GLVL-C (grande face croisée)",
+  CLT: "CLT / SWP-C", PW: "Contreplaqué (PW)", OSB: "OSB", RPB: "Panneau de particules résine (RPB)",
+  HB: "Fibre dur (HB)", MB: "Fibre mi-dur (MB)", SB: "Fibre tendre (SB)",
+  GPB: "Plaque de plâtre (GPB)", GFB: "Plâtre fibré (GFB)", CPB: "Particules ciment (CPB)",
+  SWP: "Bois panneauté (SWP)", acier: "Plaque d'acier",
+};
+function kplt(t, d, externe) {
+  if (!externe) return 1.0;
+  if (t / d <= 0.5) return 0.5;
+  if (t / d > 1.0) return 1.0;
+  return 0.5 + (t / d - 0.5);
+}
+
+/* ---------- Taux de travail ---------- */
+function taux(fEd, fRd) {
+  if (!fEd || fEd <= 0 || !fRd || fRd <= 0) return null;
+  const pct = fEd / fRd * 100;
+  const cls = pct > 100 ? "ko" : pct > 80 ? "warn" : "";
+  const txt = pct > 100 ? "Non vérifié" : "Vérifié";
+  return { pct, cls, txt };
+}
+function tauxHTML(libelle, fEd, fRd) {
+  const t = taux(fEd, fRd);
+  if (!t) return "";
+  const w = Math.min(t.pct, 130) / 1.3;
+  return `<div class="taux"><div class="libelle"><span>${libelle}</span><b class="${t.cls === "ko" ? "rougeTxt" : ""}">${fmt(t.pct)} % — ${t.txt}</b></div>
+    <div class="barre"><div class="remplissage ${t.cls}" style="width:${w}%"></div></div></div>`;
+}
+
+/* ---------- Note de calcul ---------- */
+function noteSection(titre, ref, lignes) {
+  return { titre, ref, lignes };
+}
+function noteLigne(formule, calcul, resultat, final) {
+  return { formule, calcul, resultat, final: !!final };
+}
+function noteHTML(intro, sections) {
+  let h = `<div class="note-intro">${intro}</div>`;
+  sections.forEach((s, i) => {
+    h += `<div class="nsec"><h3>${i + 1}. ${s.titre}${s.ref ? ` <span class="ref">${s.ref}</span>` : ""}</h3><table>`;
+    for (const l of s.lignes) {
+      h += `<tr${l.final ? ' class="final"' : ""}><td class="f">${l.formule}</td><td class="c">${l.calcul ?? ""}</td><td class="r">${l.resultat}</td></tr>`;
+    }
+    h += "</table></div>";
+  });
+  return h;
+}
+
+/* ---------- Schéma SVG de l'assemblage (coupe transversale) ---------- */
+function svgAssemblage(couches, d, legendes) {
+  const W = 460, H = couches.reduce((s, c) => s + c.ep, 0) + 90;
+  let y = 45, parts = "";
+  const couleurs = { bois: "#d9b382", panneau: "#e8d9b0", acier: "#9fb3c8" };
+  for (const c of couches) {
+    const coul = couleurs[c.type] || couleurs.bois;
+    parts += `<rect x="60" y="${y}" width="340" height="${c.ep}" fill="${coul}" stroke="#7a6a52" stroke-width="1.5" rx="2"/>
+      <text x="230" y="${y + c.ep / 2 + 4}" text-anchor="middle" font-size="12" fill="#3c2f1e" font-family="Segoe UI">${c.nom}${c.ep ? ` — ${c.ep} mm` : ""}</text>`;
+    y += c.ep;
+    if (y < H - 45) parts += `<line x1="60" y1="${y}" x2="400" y2="${y}" stroke="#5c3a1a" stroke-width="0.8" stroke-dasharray="4 3"/>`;
+  }
+  const yMilieu = 45 + couches.slice(0, -1).reduce((s, c) => s + c.ep, 0) + (couches.length > 1 ? couches[couches.length - 1].ep / 2 : 0);
+  const xd = 230;
+  parts += `<line x1="${xd - 110}" y1="${yMilieu}" x2="${xd + 110}" y2="${yMilieu}" stroke="#1a56a0" stroke-width="${Math.max(2, d / 3)}"/>
+    <circle cx="${xd - 110}" cy="${yMilieu}" r="${Math.max(4, d / 2)}" fill="#1a56a0"/>
+    <circle cx="${xd + 110}" cy="${yMilieu}" r="${Math.max(4, d / 2)}" fill="#1a56a0"/>`;
+  parts += `<g transform="translate(${xd + 150},${yMilieu})"><line x1="0" y1="0" x2="34" y2="0" stroke="#c5221f" stroke-width="2.5" marker-end="url(#fleche)"/>
+    <text x="8" y="-8" font-size="12" fill="#c5221f" font-family="Segoe UI" font-weight="600">Fv,Ed</text></g>
+    <defs><marker id="fleche" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c5221f"/></marker></defs>`;
+  if (legendes) parts += `<text x="60" y="22" font-size="12" fill="#5f6368" font-family="Segoe UI">${legendes}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${parts}</svg>`;
+}
