@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crampons · Résistance des assemblages — FprEN 1995-1-1:2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <h1>Crampons (types C1 à C11)<span class="sous">Connecteurs en cisaillement §11.7.3 · Contribution du boulon — FprEN 1995-1-1:2025</span></h1>
+  <a class="hub" href="index.html">← Connecteurs</a>
+  <button class="print" onclick="window.print()">Imprimer la note</button>
+</header>
+
+<main>
+<div class="colonnes">
+
+  <div class="col-projet">
+    <div class="carte">
+      <h2><span class="num">1</span>Projet</h2>
+      <div class="ligne2">
+        <div><label>Classe de service</label><select id="sc"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div><label>Durée de chargement</label><select id="dur">
+          <option value="permanent">Permanente</option><option value="longterme">Long terme</option>
+          <option value="moyenterme">Moyen terme</option><option value="courterme" selected>Court terme</option>
+          <option value="instantanee">Instantanée</option></select></div>
+      </div>
+      <div class="ligne2">
+        <div><label>Fv,Ed — effort ELU par plan (N)</label><input type="number" id="fved" value="30000" min="0"></div>
+        <div><label>n — connecteurs par plan</label><input type="number" id="ntotal" value="4" min="1" step="1"></div>
+      </div>
+      <div class="aide">Laisser 0 si l'effort n'est pas connu : la résistance seule est affichée.</div>
+      <button class="calc" id="btn">Calculer la résistance</button>
+    </div>
+
+    <div class="carte">
+      <h2><span class="num">2</span>Éléments assemblés</h2>
+      <div class="ligne3">
+        <div><label>t1 — élément extérieur (mm)</label><input type="number" id="t1" value="40"></div>
+        <div><label>t2 — élément intérieur (mm)</label><input type="number" id="t2" value="80"></div>
+        <div><label>ρk (kg/m³)</label><input type="number" id="rho" value="350"></div>
+      </div>
+      <div class="ligne2">
+        <div><label>th — profondeur de pénétration (mm)</label><input type="number" id="th" value="18"></div>
+        <div><label>&nbsp;</label></div>
+      </div>
+      <div class="aide" id="aideEpais"></div>
+    </div>
+  </div>
+
+  <div class="col-conn">
+    <div class="carte">
+      <h2><span class="num">3</span>Connecteur</h2>
+      <div class="ligne2">
+        <div><label>Type de crampon</label><select id="type">
+          <option value="cramponC19">Crampon type C1 à C9 (18 N/mm^1,5)</option>
+          <option value="cramponC1011">Crampon type C10 / C11 (25 N/mm^1,5)</option>
+        </select></div>
+        <div><label>dcon — diamètre du crampon (mm)</label><input type="number" id="dcon" value="64" min="10" step="1"></div>
+      </div>
+      <div class="ligne2">
+        <div><label>d — boulon associé (mm)</label><input type="number" id="d" value="12" min="6" step="1"></div>
+        <div><label>fu,k boulon (N/mm²)</label><input type="number" id="fu" value="400" step="50"></div>
+      </div>
+      <label><input type="checkbox" id="bouton" style="width:auto" checked> Inclure la contribution du boulon (§11.7.3(1))</label>
+      <label><input type="checkbox" id="encastre" style="width:auto" checked> Boulon suffisamment encastré (th ≥ th,req)</label>
+      <div class="aide" id="aideCrampon"></div>
+    </div>
+  </div>
+
+  <div class="col-schem">
+    <div class="carte schema ecran-seul">
+      <h2><span class="num">4</span>Schéma</h2>
+      <div id="zoneSchema"></div>
+    </div>
+    <div class="carte">
+      <h2><span class="num">5</span>Résultats</h2>
+      <div id="zoneRes"><div class="reference">Configuration pré-remplie — cliquer sur « Calculer la résistance ».</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="carte note" id="carteNote">
+  <h2>Note de calcul</h2>
+  <div id="zoneNote"><div class="reference">La note de calcul détaillée (formules, substitutions, références) est générée à chaque calcul.</div></div>
+</div>
+</main>
+
+<footer>Crampons — FprEN 1995-1-1:2025 (F) : §11.7.3, Formules (11.74) à (11.78) ; contribution du boulon : (11.17)/(11.18) ; kmod Tableau 5.4 ; γR = 1,30 Tableau 4.4. Valeurs recommandées — les Annexes Nationales peuvent différer.</footer>
+
+<script src="ec5-res.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function majAide() {
+  const th = +$("th").value, c10 = $("type").value === "cramponC1011", dcon = +$("dcon").value, d = +$("d").value;
+  const a3t = Math.max(c10 ? 1.5 * dcon : 1.1 * dcon, 7 * d, 80);
+  $("aideEpais").textContent = `Épaisseurs minimales (§11.7.2(3)) : t1 ≥ 2,25·th = ${fr1(2.25 * th)} mm ; t2 ≥ 3,75·th = ${fr1(3.75 * th)} mm.`;
+  $("aideCrampon").textContent = `a3,t retenu = ${fr1(a3t)} mm (max(${c10 ? "1,5" : "1,1"}·dcon ; 7d ; 80) — Tableau 11.16).`;
+}
+
+function lire() {
+  return {
+    type: $("type").value,
+    dcon: +$("dcon").value, d: +$("d").value, fu: +$("fu").value,
+    th: +$("th").value, t1: +$("t1").value, t2: +$("t2").value,
+    rho: +$("rho").value, ntotal: +$("ntotal").value,
+    bouton: $("bouton").checked, encastre: $("encastre").checked,
+    fved: +$("fved").value, sc: $("sc").value, dur: $("dur").value,
+  };
+}
+
+function calculer() {
+  try {
+    const p = lire();
+    const km = kmod(p.sc, p.dur);
+    const c10 = p.type === "cramponC1011";
+    const note = [];
+
+    note.push(noteSection("Données de l'assemblage", "§11.7.3", [
+      noteLigne("Connecteur", `Crampon type ${c10 ? "C10/C11 (25 N/mm^1,5)" : "C1 à C9 (18 N/mm^1,5)"} dcon = ${fr2(p.dcon)} mm ; boulon d = ${fr2(p.d)} mm (fu,k = ${p.fu} N/mm²)`, ""),
+      noteLigne("Assemblage", `Élément extérieur t1 = ${fr1(p.t1)} mm, élément intérieur t2 = ${fr1(p.t2)} mm, ρk = ${p.rho} kg/m³, th = ${fr1(p.th)} mm`, ""),
+      noteLigne("Conditions", `Classe de service ${p.sc} ; durée ${p.dur} ; kmod = ${fr2(km)} (Tableau 5.4) ; γR = ${fr2(GAMMA.R)} (Tableau 4.4)`, ""),
+    ]));
+
+    const r = fv0kCrampons(p.dcon, p.th, p.t1, p.t2, p.d, p.rho, c10);
+    note.push(noteSection("Coefficient k1 — effet des épaisseurs", "(11.66)", [
+      noteLigne("k1", `min(1 ; t1/(3·th) ; t2/(5·th)) = min(1 ; ${fr2(p.t1 / (3 * p.th))} ; ${fr2(p.t2 / (5 * p.th))})`, fmt(r.k1, 2), true),
+    ]));
+    note.push(noteSection("Coefficient k2 — effet de l'espacement de bout", "(11.75)/(11.77)", [
+      noteLigne("a3,t", `max(${c10 ? "1,5" : "1,1"}·dcon ; 7d ; 80) = max(${fr1((c10 ? 1.5 : 1.1) * p.dcon)} ; ${fr1(7 * p.d)} ; 80) mm`, `${fmt(r.a3t)} mm`),
+      noteLigne("k2", `min(1 ; a3,t/(${c10 ? "2,0" : "1,5"}·dcon)) = min(1 ; ${fr2(r.a3t)}/${fr2((c10 ? 2.0 : 1.5) * p.dcon)})`, fmt(r.k2, 2), true),
+    ]));
+    note.push(noteSection("Coefficient k3 — effet de la densité", "(11.76)", [
+      noteLigne("k3", `min(1,5 ; √(ρk/350)) = min(1,5 ; √(${p.rho}/350))`, fmt(r.k3, 2), true),
+    ]));
+    note.push(noteSection("Résistance caractéristique du crampon", "(11.74)", [
+      noteLigne("Fv,0,k,con", `(${c10 ? "25" : "18"})·k1·k2·k3·dcon^1,5 = ${c10 ? "25" : "18"}·${fmt(r.k1, 2)}·${fmt(r.k2, 2)}·${fmt(r.k3, 2)}·${fr2(p.dcon)}^1,5`, `${fmt(r.F, 0)} N`, true),
+    ]));
+
+    let Fbolt = 0;
+    if (p.bouton) {
+      const fh = 0.082 * (1 - 0.01 * p.d) * p.rho;
+      const My = 0.3 * p.fu * Math.pow(p.d, 2.6);
+      const threq = 1.15 * 4 * Math.sqrt(My / (fh * p.d));
+      const th1eff = p.encastre ? Math.max(p.t1, threq) : p.t1;
+      Fbolt = 1.15 * 2 * Math.sqrt(My * fh * p.d) * Math.min(1, th1eff / threq);
+      note.push(noteSection("Contribution du boulon", "§11.7.3(1) · (11.17)/(11.18)", [
+        noteLigne("fh,k", `0,082·(1 − 0,01·d)·ρk = 0,082·(1 − 0,01·${fr2(p.d)})·${p.rho}`, `${fmt(fh, 1)} N/mm²`),
+        noteLigne("My,k", `0,3·fu,k·d^2,6 = 0,3·${p.fu}·${fr2(p.d)}^2,6`, `${fmt(My / 1000, 1)} N·m`),
+        noteLigne("th,req", `1,15·4·√(My,k/(fh,k·d)) — th1 = ${fr1(p.t1)} mm ${p.encastre ? "(boulon encastré : th1,eff = max(t1 ; th,req))" : ""}`, `${fmt(threq)} mm`),
+        noteLigne("FD,k (boulon)", `1,15·2·√(My,k·fh,k·d)·min(1 ; th1,eff/th,req) = 1,15·2·√(${fmt(My, 0)}·${fmt(fh, 1)}·${fr2(p.d)})·${fr2(Math.min(1, th1eff / threq))}`, `${fmt(Fbolt, 0)} N`, true),
+      ]));
+    }
+
+    const perConn = r.F + Fbolt;
+    note.push(noteSection("Résistance par connecteur (crampon + boulon)", "§11.7.3(1)", [
+      noteLigne("Fv,0,k", `Fv,0,k,con${p.bouton ? " + FD,k,boulon = " + fmt(r.F, 0) + " + " + fmt(Fbolt, 0) : ""}`, `${fmt(perConn, 0)} N`, true),
+    ]));
+
+    const FvRdConn = perConn * km / GAMMA.R;
+    const total = p.ntotal * FvRdConn;
+    note.push(noteSection("Résistance de l'assemblage", "§11.7", [
+      noteLigne("Fv,Rd / connecteur", `kmod/γR·Fv,0,k = ${fr2(km)}/${fr2(GAMMA.R)}·${fmt(perConn, 0)}`, `${fmt(FvRdConn, 0)} N`),
+      noteLigne("Fv,Rd", `n·Fv,Rd,con = ${p.ntotal}·${fmt(FvRdConn, 0)}`, `${fmt(total, 0)} N`, true),
+      noteLigne("Taux de travail", p.fved > 0 ? `Fv,Ed / Fv,Rd = ${fmt(p.fved, 0)} / ${fmt(total, 0)}` : "effort non renseigné", p.fved > 0 ? fmt(p.fved / total * 100) + " %" : "—", true),
+    ]));
+
+    const t = taux(p.fved, total);
+    let html = tauxHTML("Taux de travail de l'assemblage", p.fved, total);
+    html += `<div class="grille">
+      <div class="tuile ${t && t.pct > 100 ? "rouge" : "verte"}"><div class="nom">Résistance de l'assemblage Fv,Rd</div><div class="val">${fmt(total, 0)} N</div><div class="det">n·kmod/γR·Fv,0,k — n = ${p.ntotal}</div></div>
+      <div class="tuile"><div class="nom">Fv,0,k par connecteur</div><div class="val">${fmt(perConn, 0)} N</div><div class="det">crampon ${fmt(r.F, 0)} N + boulon ${fmt(Fbolt, 0)} N — §11.7.3(1)</div></div>
+      <div class="tuile"><div class="nom">Fv,0,k crampon seul</div><div class="val">${fmt(r.F, 0)} N</div><div class="det">(${c10 ? "25" : "18"})·k1·k2·k3·dcon^1,5 — (11.74)</div></div>
+      <div class="tuile"><div class="nom">Coefficients k1 · k2 · k3</div><div class="val">${fmt(r.k1, 2)} · ${fmt(r.k2, 2)} · ${fmt(r.k3, 2)}</div><div class="det">(11.66) / (11.75) / (11.76)</div></div>
+    </div>
+    <table class="res"><tr><th>Vérification</th><th>Valeur</th><th>Requise</th><th>Statut</th></tr>
+    <tr><td>t1 (élément extérieur)</td><td>${fmt(p.t1)} mm</td><td>≥ 2,25·th = ${fmt(2.25 * p.th)} mm</td><td>${p.t1 >= 2.25 * p.th ? "✔" : "✘"}</td></tr>
+    <tr><td>t2 (élément intérieur)</td><td>${fmt(p.t2)} mm</td><td>≥ 3,75·th = ${fmt(3.75 * p.th)} mm</td><td>${p.t2 >= 3.75 * p.th ? "✔" : "✘"}</td></tr></table>
+    <p class="reference">Espacements minimaux : Tableau 11.16 — voir l'application « Espacements ». a3,t = ${fmt(r.a3t)} mm retenu pour k2.</p>`;
+
+    $("zoneRes").innerHTML = html;
+    $("zoneSchema").innerHTML = svgAssemblage(
+      [{ nom: "Élément extérieur", ep: p.t1, type: "bois" }, { nom: "Élément intérieur", ep: p.t2, type: "bois" }],
+      Math.min(p.dcon, 40), `Crampon ${c10 ? "C10/C11" : "C1–C9"} dcon = ${fr2(p.dcon)} mm + boulon d = ${fr2(p.d)} mm — simple cisaillement`);
+    $("zoneNote").innerHTML = noteHTML(
+      `Assemblage par crampons. Norme : FprEN 1995-1-1:2025 (F), §11.7.3 ; kmod Tableau 5.4 ; γR = 1,30 Tableau 4.4 (NDP). Valeurs recommandées.`,
+      note);
+  } catch (e) {
+    $("zoneRes").innerHTML = `<div class="notice warn">${e.message}</div>`;
+    $("zoneNote").innerHTML = `<div class="reference">Calcul impossible : ${e.message}</div>`;
+  }
+}
+
+["type"].forEach(id => $(id).addEventListener("change", majAide));
+majAide();
+$("btn").addEventListener("click", calculer);
+calculer();
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agrafes · Résistance des assemblages — FprEN 1995-1-1:2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <h1>Agrafes<span class="sous">Cisaillement §11.2.3.1(2) : 2 jambes par agrafe · Axial §11.2.2 · Groupe §11.3 — FprEN 1995-1-1:2025</span></h1>
+  <a class="hub" href="index.html">← Connecteurs</a>
+  <button class="print" onclick="window.print()">Imprimer la note</button>
+</header>
+
+<main>
+<div class="colonnes">
+
+  <div class="col-projet">
+    <div class="carte">
+      <h2><span class="num">1</span>Projet</h2>
+      <div class="ligne2">
+        <div><label>Classe de service</label><select id="sc"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div><label>Durée de chargement</label><select id="dur">
+          <option value="permanent">Permanente</option><option value="longterme">Long terme</option>
+          <option value="moyenterme">Moyen terme</option><option value="courterme" selected>Court terme</option>
+          <option value="instantanee">Instantanée</option></select></div>
+      </div>
+      <div class="ligne2">
+        <div><label>Fv,Ed — effort ELU sur l'assemblage (N)</label><input type="number" id="fved" value="8000" min="0"></div>
+        <div><label>Fax,Ed — effort axial ELU (N)</label><input type="number" id="faxed" value="2000" min="0"></div>
+      </div>
+      <div class="aide">Laisser 0 si l'effort n'est pas connu : la résistance seule est affichée.</div>
+      <button class="calc" id="btn">Calculer la résistance</button>
+    </div>
+
+    <div class="carte">
+      <h2><span class="num">2</span>Éléments assemblés</h2>
+      <label>Type d'assemblage</label>
+      <select id="shear">
+        <option value="simple">Simple cisaillement (2 éléments)</option>
+        <option value="double">Double cisaillement symétrique (3 éléments)</option>
+      </select>
+      <label>Élément 1 (élément central en double cisaillement)</label>
+      <select id="mat1" class="selmat"></select>
+      <div class="ligne3">
+        <div><label>ρk 1 (kg/m³)</label><input type="number" id="rho1" value="350"></div>
+        <div><label>t1 (mm)</label><input type="number" id="t1" value="40"></div>
+        <div><label>α1 — charge/fil (°)</label><input type="number" id="alpha1" value="0"></div>
+      </div>
+      <label>Élément(s) 2 (extérieurs en double cisaillement)</label>
+      <select id="mat2" class="selmat"></select>
+      <div class="ligne3">
+        <div><label>ρk 2 (kg/m³)</label><input type="number" id="rho2" value="350"></div>
+        <div><label>t2 (mm)</label><input type="number" id="t2" value="30"></div>
+        <div><label>β2 — angle feuille (°)</label><input type="number" id="beta2" value="0"></div>
+      </div>
+      <div class="aide" id="aideAcier">Plaque d'acier : kplt = 1,0 (interne) ou 0,5–1,0 selon t/d (externe, encastrement ≥ 1d requis — §11.2.3.2(8)).</div>
+    </div>
+  </div>
+
+  <div class="col-conn">
+    <div class="carte">
+      <h2><span class="num">3</span>Connecteur</h2>
+      <div class="ligne2">
+        <div><label>Type d'agrafe</label><select id="organ">
+          <option value="agrafe">Agrafe (fu,k = 900 N/mm²)</option>
+        </select></div>
+        <div><label>d — diamètre du fil de jambe (mm)</label><input type="number" id="d" value="2.5" min="1.5" max="3.1" step="0.1"></div>
+      </div>
+      <label><input type="checkbox" id="revetu" style="width:auto"> Agrafe revêtue (galvanisée / organique)</label>
+      <div class="aide">Agrafe = 2 jambes de pointe travaillant en couple : FD,k par agrafe = 2 × FD,k d'une jambe (§11.2.3.1(2)).</div>
+
+      <h3 class="section">Disposition (§11.3)</h3>
+      <div class="ligne3">
+        <div><label>n0 — agrafes / file</label><input type="number" id="n0" value="10" min="1" step="1"></div>
+        <div><label>n90 — files</label><input type="number" id="n90" value="2" min="1" step="1"></div>
+        <div><label>a1 — espacement (mm)</label><input type="number" id="a1" value="25" min="0"></div>
+      </div>
+      <label><input type="checkbox" id="renf" style="width:auto"> Renforcement contre le fendage → nef = n0 (§11.3.6)</label>
+      <div class="aide" id="aideDisp"></div>
+    </div>
+
+    <div class="carte">
+      <h2><span class="num">4</span>Axial — retrait &amp; effet corde</h2>
+      <div class="ligne2">
+        <div><label>lw — pénétration des jambes (mm)</label><input type="number" id="lw" value="35" min="0"></div>
+        <div><label>&nbsp;</label><label><input type="checkbox" id="useRope" style="width:auto" checked> Effet corde (§11.2.3.8)</label></div>
+      </div>
+      <div class="aide" id="aideAxial"></div>
+    </div>
+  </div>
+
+  <div class="col-schem">
+    <div class="carte schema ecran-seul">
+      <h2><span class="num">5</span>Schéma</h2>
+      <div id="zoneSchema"></div>
+    </div>
+    <div class="carte">
+      <h2><span class="num">6</span>Résultats</h2>
+      <div id="zoneRes"><div class="reference">Configuration pré-remplie — cliquer sur « Calculer la résistance ».</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="carte note" id="carteNote">
+  <h2>Note de calcul</h2>
+  <div id="zoneNote"><div class="reference">La note de calcul détaillée (formules, substitutions, références) est générée à chaque calcul.</div></div>
+</div>
+</main>
+
+<footer>Agrafes — FprEN 1995-1-1:2025 (F) : Formules (11.1)–(11.21), Tableaux 11.2, 11.3, 11.4, 11.6, 11.7, 11.8, 11.9, 11.10, 5.4, 4.4. Valeurs recommandées — les Annexes Nationales peuvent différer.</footer>
+
+<script src="ec5-res.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function remplirMats() {
+  for (const sel of ["mat1","mat2"]) {
+    $(sel).innerHTML = "";
+    for (const [k,v] of Object.entries(MATS)) $(sel).appendChild(new Option(v,k));
+  }
+  $("mat1").value = "SL"; $("mat2").value = "SL";
+}
+
+function visibilite() {
+  const acier = $("mat1").value === "acier" || $("mat2").value === "acier";
+  $("aideAcier").classList.toggle("masque", !acier);
+  majAide();
+}
+
+function majAide() {
+  const revetu = $("revetu").checked, d = +$("d").value;
+  $("aideDisp").textContent = "Agrafes : nef = n0 (pas de réduction d'espacement — Tableau 11.10).";
+  $("aideAxial").textContent = revetu
+    ? "Agrafe revêtue : kw2 = 1,0 ; effet corde krp,1 = 0,40 / krp,2 = 0,50 (Tableaux 11.8/11.9)."
+    : "Agrafe non revêtue : kw2 = 0,5 ; effet corde krp,1 = 0,25 / krp,2 = 0,15 (Tableaux 11.8/11.9).";
+}
+
+function lire() {
+  return {
+    organ: "agrafe", d: +$("d").value, revetu: $("revetu").checked,
+    doubleShear: $("shear").value === "double",
+    mat1: $("mat1").value, mat2: $("mat2").value,
+    rho1: +$("rho1").value, rho2: +$("rho2").value,
+    t1: +$("t1").value, t2: +$("t2").value,
+    alpha1: +$("alpha1").value, beta2: +$("beta2").value,
+    n0: +$("n0").value, n90: +$("n90").value, a1: +$("a1").value, renf: $("renf").checked,
+    lw: +$("lw").value, useRope: $("useRope").checked,
+    fved: +$("fved").value, faxed: +$("faxed").value,
+    sc: $("sc").value, dur: $("dur").value,
+  };
+}
+
+function couche(mat, ep, cote) {
+  const type = mat === "acier" ? "acier" : ["PW","OSB","RPB","HB","MB","SB","GPB","GFB","CPB","CLT"].includes(mat) ? "panneau" : "bois";
+  return { nom: MATS[mat] + (cote ? " (" + cote + ")" : ""), ep, type };
+}
+
+function calculer() {
+  try {
+    const p = lire();
+    let km = kmod(p.sc, p.dur);
+    const note = [];
+    const remStaples = p.revetu && ["permanent","longterme"].includes(p.dur);
+    if (remStaples) {
+      note.push(noteSection("Coefficient kmod — agrafes revêtues", "§11.2.2.2(2)", [
+        noteLigne("kmod", "kmod = 0,30 admis pour les assemblages agrafés revêtus en chargement permanent/long terme", "kmod = 0,30 (au lieu de " + fr2(kmod(p.sc, p.dur)) + ")", true),
+      ]));
+      km = 0.30;
+    }
+
+    note.push(noteSection("Données de l'assemblage", "§11.2.3.1(2)", [
+      noteLigne("Organe", `Agrafe — fil de jambe d = ${fr2(p.d)} mm, fu,k = ${STEELS.agrafe.fu} N/mm²${p.revetu ? ", revêtue" : ", non revêtue"}`, ""),
+      noteLigne("Assemblage", `${p.doubleShear ? "Double cisaillement symétrique" : "Simple cisaillement"} — élément 1 : ${MATS[p.mat1]} (ρk = ${p.rho1} kg/m³, t1 = ${fr1(p.t1)} mm) ; élément 2 : ${MATS[p.mat2]} (ρk = ${p.rho2} kg/m³, t2 = ${fr1(p.t2)} mm)`, ""),
+      noteLigne("Conditions", `Classe de service ${p.sc} ; durée ${p.dur} ; kmod = ${fr2(km)} (Tableau 5.4) ; γR = ${fr2(GAMMA.R)} (Tableau 4.4)`, ""),
+    ]));
+
+    const th1 = p.mat1 === "acier" ? Math.min(p.t1, p.d) : p.t1;
+    const th2 = p.mat2 === "acier" ? Math.min(p.t2, p.d) : p.t2;
+    const ext1 = !p.doubleShear, ext2 = true;
+    const c1 = fhkInfo(p.mat1, "agrafe", false, p.d, p.rho1, p.alpha1, 0, th1, ext1);
+    const c2 = fhkInfo(p.mat2, "agrafe", false, p.d, p.rho2, 0, p.beta2, th2, ext2);
+    if (!c1.fh || !c2.fh) throw new Error("Combinaison organe/matériau non couverte par le Tableau 11.6 (vérifier d, ρk, angles).");
+
+    note.push(noteSection("Portance locale — élément 1 (par jambe)", "Tableau 11.6", [
+      noteLigne("fh,1,k", `${c1.formule} = ${c1.calcul}`, `${fmt(c1.fh, 1)} N/mm²`, true),
+    ]));
+    note.push(noteSection("Portance locale — élément 2 (par jambe)", "Tableau 11.6", [
+      noteLigne("fh,2,k", `${c2.formule} = ${c2.calcul}`, `${fmt(c2.fh, 1)} N/mm²`, true),
+    ]));
+
+    const My = Myk("agrafe", "agrafe", p.d);
+    note.push(noteSection("Moment d'écoulement plastique (par jambe)", "Tableau 11.7", [
+      noteLigne("My,k", `0,3·fu,k·d^2,6 = 0,3·${STEELS.agrafe.fu}·${fr2(p.d)}^2,6`, `${fmt(My / 1000, 2)} N·m`, true),
+    ]));
+
+    const beta = c2.fh / c1.fh;
+    note.push(noteSection("Rapport des portances", "(11.15)", [
+      noteLigne("β", "fh,2,k / fh,1,k = " + fmt(c2.fh, 1) + " / " + fmt(c1.fh, 1), fmt(beta, 2), true),
+    ]));
+
+    const modes = modesJohansen(c1.fh, c2.fh, th1, th2, My, p.d, p.doubleShear);
+    const FDkJambe = Math.min(...Object.values(modes));
+    const FDk = 2 * FDkJambe;
+    const modeNames = { a: "a — portance élément 1", b: "b — portance élément 2", c: "c — 1 rotule + portance", d: "d — 2 rotules (él. 1)", e: "e — 2 rotules (él. 2)", f: "f — 2 rotules + écrouissage" };
+    const lModes = Object.entries(modes).map(([m, v]) =>
+      noteLigne("mode (" + m + ")", modeNames[m], fmt(v, 0) + " N" + (v === FDkJambe ? " ← déterminant" : ""), v === FDkJambe));
+    lModes.push(noteLigne("FD,k (agrafe)", "2 × FD,k d'une jambe — une agrafe travaille avec ses 2 jambes (§11.2.3.1(2))", fmt(FDk, 0) + " N", true));
+    note.push(noteSection("Modes de rupture par jambe — contribution de l'effet tige", "(11.14)", lModes));
+
+    const req = thReq(c1.fh, c2.fh, My, p.d, p.doubleShear);
+    const ok1 = th1 >= req.th1req, ok2 = th2 >= req.th2req;
+    note.push(noteSection("Profondeurs de pénétration minimales (mode f)", "Tableau 11.4", [
+      noteLigne("th1,req", "1,15·2·√(My,k/(fh,1,k·d))·(√β/√(1+β) + 1)", `${fmt(req.th1req)} mm — th1 = ${fmt(th1)} mm ${ok1 ? "✔" : "✘"}`),
+      noteLigne("th2,req", "1,15·2·√(My,k/(fh,2,k·d))·(1/√(1+β)" + (p.doubleShear ? ")" : " + 1)"), `${fmt(req.th2req)} mm — th2 = ${fmt(th2)} mm ${ok2 ? "✔" : "✘"}`),
+    ]));
+
+    const eff = p.renf ? { nef: p.n0, detail: "Renforcement : nef = n0 (§11.3.6)" } : nef(p.n0, p.a1, p.d, "agrafe", false, false);
+    note.push(noteSection("Nombre efficace d'agrafes par file", "Tableau 11.10", [
+      noteLigne("nef", `${p.n0} agrafes, a1 = ${fr1(p.a1)} mm — ${eff.detail}`, fmt(eff.nef, 2), true),
+    ]));
+
+    const matAx = p.mat1 === "acier" ? null : ["CL","CLT"].includes(p.mat1) ? "SL" : p.mat1;
+    const fw = matAx === null ? null : fwk({ organ: "agrafe", d: p.d, lw: p.lw, rho: p.rho1, mat: matAx, revetu: p.revetu });
+    const Fw = fw === null ? null : Fwk("agrafe", p.d, p.lw, fw);
+    let Fax = 0;
+    const lAxial = [];
+    if (Fw !== null && Fw > 0) {
+      lAxial.push(noteLigne("fw,k", `kw2·(ρk/350)²·${fw >= 4.9 ? "4,9" : "2,45"} (Tableau 11.2 — agrafe ${p.revetu ? "revêtue : kw2 = 1,0" : "non revêtue : kw2 = 0,5"})`, `${fmt(fw, 2)} N/mm²`));
+      lAxial.push(noteLigne("Fw,k (par agrafe)", `2·d·lw·fw,k = 2·${fr2(p.d)}·${fr1(p.lw)}·${fmt(fw, 2)}`, `${fmt(Fw, 0)} N`));
+      Fax = km / GAMMA.R * Fw;
+      lAxial.push(noteLigne("Fax,t,d", "kmod/γR·Fw,k = " + fr2(km) + "/" + fr2(GAMMA.R) + "·" + fmt(Fw, 0), `${fmt(Fax, 0)} N`, true));
+    } else {
+      lAxial.push(noteLigne("Fax,t,d", "domaine du Tableau 11.2 non respecté (lw trop faible)", "0 N — effet corde non pris en compte"));
+    }
+    note.push(noteSection("Résistance axiale de l'agrafe (retrait)", "(11.2) · Tableau 11.2", lAxial));
+
+    const FDd = FDk * km / GAMMA.R;
+    let Frpd = 0;
+    const ropePossible = p.useRope && Fax > 0 && ok1 && ok2;
+    if (ropePossible) {
+      const krp1 = p.revetu ? 0.40 : 0.25;
+      const krp2 = p.revetu ? 0.50 : 0.15;
+      Frpd = Math.min(krp1 * Fax, krp2 * FDd);
+      note.push(noteSection("Effet corde", "(11.19)", [
+        noteLigne("Frp,d", `min(krp,1·Fax,t,d ; krp,2·FD,d) = min(${fr2(krp1)}·${fmt(Fax, 0)} ; ${fr2(krp2)}·${fmt(FDd, 0)})`, `${fmt(Frpd, 0)} N`, true),
+      ]));
+    }
+
+    const Fvd = FDd + Frpd;
+    note.push(noteSection("Résistance latérale par agrafe et par plan de cisaillement", "(11.13)", [
+      noteLigne("Fv,d", "FD,d + Frp,d = " + fmt(FDd, 0) + (Frpd > 0 ? " + " + fmt(Frpd, 0) : ""), `${fmt(Fvd, 0)} N`, true),
+    ]));
+
+    const total = p.n90 * eff.nef * Fvd;
+    note.push(noteSection("Résistance de l'assemblage", "(11.21)", [
+      noteLigne("Fv,Rd", `n90·nef·Fv,d = ${p.n90}·${fmt(eff.nef, 2)}·${fmt(Fvd, 0)}`, `${fmt(total, 0)} N`, true),
+      noteLigne("Taux de travail", p.fved > 0 ? `Fv,Ed / Fv,Rd = ${fmt(p.fved, 0)} / ${fmt(total, 0)}` : "effort non renseigné", p.fved > 0 ? fmt(p.fved / total * 100) + " %" : "—", true),
+    ]));
+
+    const t = taux(p.fved, total);
+    let html = tauxHTML("Taux de travail de l'assemblage", p.fved, total);
+    html += `<div class="grille">
+      <div class="tuile ${t && t.pct > 100 ? "rouge" : "verte"}"><div class="nom">Résistance de l'assemblage Fv,Rd</div><div class="val">${fmt(total, 0)} N</div><div class="det">n90·nef·Fv,d — Formule (11.21)</div></div>
+      <div class="tuile"><div class="nom">Fv,d par agrafe et plan</div><div class="val">${fmt(Fvd, 0)} N</div><div class="det">FD,d = ${fmt(FDd, 0)} N + Frp,d = ${fmt(Frpd, 0)} N — (11.13)</div></div>
+      <div class="tuile"><div class="nom">FD,k — mode déterminant</div><div class="val">${fmt(FDk, 0)} N</div><div class="det">2 × ${fmt(FDkJambe, 0)} N (jambe, mode ${Object.entries(modes).filter(([,v]) => v === FDkJambe).map(([m]) => m).join("/")}) — (11.14)</div></div>
+      <div class="tuile"><div class="nom">Fax,t,d (retrait)</div><div class="val">${Fax > 0 ? fmt(Fax, 0) + " N" : "—"}</div><div class="det">${ropePossible ? "Frp,d = " + fmt(Frpd, 0) + " N (11.19)" : "non pris en compte"}</div></div>
+    </div>
+    <h3 class="section">Modes de rupture par jambe — (11.14), FD,k (N)</h3>
+    <table class="res"><tr><th>Mode</th><th>FD,k jambe (N)</th><th>FD,k agrafe = 2 × (N)</th></tr>`;
+    for (const [m, v] of Object.entries(modes))
+      html += `<tr${v === FDkJambe ? ' class="det"' : ""}><td>${modeNames[m]}</td><td class="valeur">${fmt(v, 0)}${v === FDkJambe ? " ←" : ""}</td><td class="valeur">${fmt(2 * v, 0)}</td></tr>`;
+    html += `</table>
+    <table class="res"><tr><th>Profondeur</th><th>Valeur</th><th>Requise (Tableau 11.4)</th><th>Statut</th></tr>
+    <tr><td>th1</td><td>${fmt(th1)} mm</td><td>${fmt(req.th1req)} mm</td><td>${ok1 ? "✔" : "✘ effet corde non admis"}</td></tr>
+    <tr><td>th2</td><td>${fmt(th2)} mm</td><td>${fmt(req.th2req)} mm</td><td>${ok2 ? "✔" : "✘ effet corde non admis"}</td></tr></table>`;
+
+    let avis = "";
+    if (p.revetu && ["permanent","longterme"].includes(p.dur)) avis += "ℹ Agrafes revêtues : kmod = 0,30 admis en chargement permanent/long terme (§11.2.2.2(2)). ";
+    if (avis) html += `<div class="notice warn">${avis}</div>`;
+    html += `<p class="reference">Fv,d = FD,d + Frp,d — (11.13) ; FD,d = kmod·FD,k/γR. Une agrafe = 2 jambes : FD,k(agrafe) = 2 × FD,k(jambe) — §11.2.3.1(2). Espacements minimaux : voir l'application « Espacements ».</p>`;
+
+    $("zoneRes").innerHTML = html;
+    $("zoneSchema").innerHTML = svgAssemblage(
+      p.doubleShear ? [couche(p.mat2, p.t2, "ext."), couche(p.mat1, p.t1, "centr."), couche(p.mat2, p.t2, "ext.")] : [couche(p.mat1, p.t1), couche(p.mat2, p.t2)],
+      p.d, `Agrafe — fil de jambe d = ${fr2(p.d)} mm (2 jambes) — ${p.doubleShear ? "double cisaillement" : "simple cisaillement"}`);
+    $("zoneNote").innerHTML = noteHTML(
+      `Assemblage par agrafes — ${p.doubleShear ? "double" : "simple"} cisaillement. Norme : FprEN 1995-1-1:2025 (F), §11.2 ; kmod Tableau 5.4 ; γR = 1,30 Tableau 4.4 (NDP). Valeurs recommandées.`,
+      note);
+  } catch (e) {
+    $("zoneRes").innerHTML = `<div class="notice warn">${e.message}</div>`;
+    $("zoneNote").innerHTML = `<div class="reference">Calcul impossible : ${e.message}</div>`;
+  }
+}
+
+["mat1","mat2","shear","d","revetu"].forEach(id => $(id).addEventListener("change", visibilite));
+remplirMats();
+visibilite();
+$("btn").addEventListener("click", calculer);
+calculer();
+</script>
+</body>
+</html>

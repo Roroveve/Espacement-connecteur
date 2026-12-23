@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anneaux fendus et plaques de cisaillement · Résistance des assemblages — FprEN 1995-1-1:2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app">
+  <h1>Anneaux fendus et plaques de cisaillement<span class="sous">Connecteurs en cisaillement §11.7.2 · Contribution du boulon §11.7.3(1) — FprEN 1995-1-1:2025</span></h1>
+  <a class="hub" href="index.html">← Connecteurs</a>
+  <button class="print" onclick="window.print()">Imprimer la note</button>
+</header>
+
+<main>
+<div class="colonnes">
+
+  <div class="col-projet">
+    <div class="carte">
+      <h2><span class="num">1</span>Projet</h2>
+      <div class="ligne2">
+        <div><label>Classe de service</label><select id="sc"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div><label>Durée de chargement</label><select id="dur">
+          <option value="permanent">Permanente</option><option value="longterme">Long terme</option>
+          <option value="moyenterme">Moyen terme</option><option value="courterme" selected>Court terme</option>
+          <option value="instantanee">Instantanée</option></select></div>
+      </div>
+      <div class="ligne2">
+        <div><label>Fv,Ed — effort ELU par plan (N)</label><input type="number" id="fved" value="45000" min="0"></div>
+        <div><label>n — connecteurs par plan</label><input type="number" id="ntotal" value="4" min="1" step="1"></div>
+      </div>
+      <div class="aide">Laisser 0 si l'effort n'est pas connu : la résistance seule est affichée.</div>
+      <button class="calc" id="btn">Calculer la résistance</button>
+    </div>
+
+    <div class="carte">
+      <h2><span class="num">2</span>Éléments assemblés</h2>
+      <div class="ligne2">
+        <div><label>Type d'assemblage</label><select id="assemblage">
+          <option value="ww">Bois–bois (k4 = 1,0)</option>
+          <option value="sw">Acier–bois (k4 = 1,1)</option>
+        </select></div>
+        <div><label>LVL (k5)</label><select id="k5">
+          <option value="1">Autres cas (1,0)</option>
+          <option value="0.85">Chant LVL-P / GLVL-P (0,85)</option>
+          <option value="0.75">Chant LVL-C / GLVL-C (0,75)</option>
+        </select></div>
+      </div>
+      <div class="ligne3">
+        <div><label>t1 — élément extérieur (mm)</label><input type="number" id="t1" value="40"></div>
+        <div><label>t2 — élément intérieur (mm)</label><input type="number" id="t2" value="80"></div>
+        <div><label>ρk (kg/m³)</label><input type="number" id="rho" value="350"></div>
+      </div>
+      <div class="ligne2">
+        <div><label>α — effort/fil (°, 0 à 90)</label><input type="number" id="alpha" value="0" min="0" max="90"></div>
+        <div><label>th — profondeur de pénétration (mm)</label><input type="number" id="th" value="18"></div>
+      </div>
+      <div class="aide" id="aideEpais"></div>
+    </div>
+  </div>
+
+  <div class="col-conn">
+    <div class="carte">
+      <h2><span class="num">3</span>Connecteur</h2>
+      <div class="ligne2">
+        <div><label>dcon — diamètre du connecteur (mm)</label><input type="number" id="dcon" value="72" min="10" step="1"></div>
+        <div><label>a3,t — espacement de bout chargé (mm)</label><input type="number" id="a3t" value="112" min="0"></div>
+      </div>
+      <div class="ligne2">
+        <div><label>d — boulon associé (mm)</label><input type="number" id="d" value="12" min="6" step="1"></div>
+        <div><label>fu,k boulon (N/mm²)</label><input type="number" id="fu" value="400" step="50"></div>
+      </div>
+      <label>Connecteurs par plan de cisaillement dans la file</label>
+      <select id="nbcon">
+        <option value="1">1 (ka = 1,25)</option>
+        <option value="2" selected>2 ou plus (ka = 1,0)</option>
+      </select>
+      <label><input type="checkbox" id="bouton" style="width:auto" checked> Inclure la contribution du boulon (§11.7.3(1))</label>
+      <label><input type="checkbox" id="encastre" style="width:auto" checked> Boulon suffisamment encastré (th ≥ th,req)</label>
+      <div class="aide">Épaisseurs minimales : élément extérieur ≥ 2,25·th ; élément intérieur ≥ 3,75·th (§11.7.2(3)).</div>
+    </div>
+  </div>
+
+  <div class="col-schem">
+    <div class="carte schema ecran-seul">
+      <h2><span class="num">4</span>Schéma</h2>
+      <div id="zoneSchema"></div>
+    </div>
+    <div class="carte">
+      <h2><span class="num">5</span>Résultats</h2>
+      <div id="zoneRes"><div class="reference">Configuration pré-remplie — cliquer sur « Calculer la résistance ».</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="carte note" id="carteNote">
+  <h2>Note de calcul</h2>
+  <div id="zoneNote"><div class="reference">La note de calcul détaillée (formules, substitutions, références) est générée à chaque calcul.</div></div>
+</div>
+</main>
+
+<footer>Anneaux fendus / plaques de cisaillement — FprEN 1995-1-1:2025 (F) : §11.7.2, Formules (11.65) à (11.71) ; contribution du boulon : §11.7.3(1) avec (11.17)/(11.18) ; kmod Tableau 5.4 ; γR = 1,30 Tableau 4.4. Valeurs recommandées — les Annexes Nationales peuvent différer.</footer>
+
+<script src="ec5-res.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function majAide() {
+  const th = +$("th").value;
+  $("aideEpais").textContent = `Épaisseurs minimales (§11.7.2(3)) : t1 ≥ 2,25·th = ${fr1(2.25 * th)} mm ; t2 ≥ 3,75·th = ${fr1(3.75 * th)} mm.`;
+}
+
+function lire() {
+  return {
+    dcon: +$("dcon").value, d: +$("d").value, fu: +$("fu").value,
+    th: +$("th").value, t1: +$("t1").value, t2: +$("t2").value,
+    rho: +$("rho").value, alpha: +$("alpha").value, a3t: +$("a3t").value,
+    nbcon: +$("nbcon").value, ntotal: +$("ntotal").value,
+    k4: $("assemblage").value === "sw" ? 1.1 : 1.0, k5: +$("k5").value,
+    bouton: $("bouton").checked, encastre: $("encastre").checked,
+    fved: +$("fved").value, sc: $("sc").value, dur: $("dur").value,
+  };
+}
+
+function calculer() {
+  try {
+    const p = lire();
+    const km = kmod(p.sc, p.dur);
+    const note = [];
+
+    note.push(noteSection("Données de l'assemblage", "§11.7.2", [
+      noteLigne("Connecteur", `Anneau fendu / plaque de cisaillement dcon = ${fr2(p.dcon)} mm ; boulon d = ${fr2(p.d)} mm (fu,k = ${p.fu} N/mm²)`, ""),
+      noteLigne("Assemblage", `${p.k4 === 1.1 ? "Acier–bois (k4 = 1,1)" : "Bois–bois (k4 = 1,0)"} — élément extérieur t1 = ${fr1(p.t1)} mm, élément intérieur t2 = ${fr1(p.t2)} mm, ρk = ${p.rho} kg/m³, α = ${p.alpha}°, th = ${fr1(p.th)} mm`, ""),
+      noteLigne("Conditions", `Classe de service ${p.sc} ; durée ${p.dur} ; kmod = ${fr2(km)} (Tableau 5.4) ; γR = ${fr2(GAMMA.R)} (Tableau 4.4)`, ""),
+    ]));
+
+    const r = fv0kAnneaux(p.dcon, p.th, p.t1, p.t2, p.a3t, p.rho, p.alpha, p.nbcon, p.k4, p.k5);
+    note.push(noteSection("Coefficient k1 — effet des épaisseurs", "(11.66)", [
+      noteLigne("k1", `min(1 ; t1/(3·th) ; t2/(5·th)) = min(1 ; ${fr2(p.t1 / (3 * p.th))} ; ${fr2(p.t2 / (5 * p.th))})`, fmt(r.k1, 2), true),
+    ]));
+    note.push(noteSection("Coefficient k2 — effet de l'espacement de bout", "(11.67)", [
+      noteLigne("k2", Math.abs(p.alpha) <= 30
+        ? `|α| = ${p.alpha}° ≤ 30° : min(ka ; a3,t/(2·dcon)) = min(${fr2(p.nbcon === 1 ? 1.25 : 1.0)} ; ${fr2(p.a3t)}/${fr2(2 * p.dcon)})`
+        : `|α| = ${p.alpha}° > 30° : k2 = 1,0`, fmt(r.k2, 2), true),
+    ]));
+    note.push(noteSection("Coefficient k3 — effet de la densité", "(11.68)", [
+      noteLigne("k3", `min(1,75 ; √(ρk/350)) = min(1,75 ; √(${p.rho}/350))`, fmt(r.k3, 2), true),
+    ]));
+    note.push(noteSection("Coefficients k4 et k5", "(11.70) / (11.71)", [
+      noteLigne("k4", p.k4 === 1.1 ? "assemblage acier–bois" : "assemblage bois–bois", fmt(p.k4, 2), true),
+      noteLigne("k5", p.k5 === 1 ? "autres cas" : p.k5 === 0.85 ? "chant LVL-P / GLVL-P" : "chant LVL-C / GLVL-C", fmt(p.k5, 2), true),
+    ]));
+    note.push(noteSection("Résistance caractéristique du connecteur", "(11.65)", [
+      noteLigne("mode (a)", "k1·k2·k3·k4·k5·35·dcon^1,5", `${fmt(r.modeA, 0)} N`),
+      noteLigne("mode (b)", "k1·k3·th·31,5·dcon", `${fmt(r.modeB, 0)} N`),
+      noteLigne("Fv,0,k,con", "min(mode a ; mode b)", `${fmt(r.F, 0)} N`, true),
+    ]));
+
+    let Fbolt = 0;
+    if (p.bouton) {
+      const fh = 0.082 * (1 - 0.01 * p.d) * p.rho;
+      const My = 0.3 * p.fu * Math.pow(p.d, 2.6);
+      const threq = 1.15 * 4 * Math.sqrt(My / (fh * p.d));
+      const th1eff = p.encastre ? Math.max(p.t1, threq) : p.t1;
+      Fbolt = 1.15 * 2 * Math.sqrt(My * fh * p.d) * Math.min(1, th1eff / threq);
+      note.push(noteSection("Contribution du boulon", "§11.7.3(1) · (11.17)/(11.18)", [
+        noteLigne("fh,k", `0,082·(1 − 0,01·d)·ρk = 0,082·(1 − 0,01·${fr2(p.d)})·${p.rho}`, `${fmt(fh, 1)} N/mm²`),
+        noteLigne("My,k", `0,3·fu,k·d^2,6 = 0,3·${p.fu}·${fr2(p.d)}^2,6`, `${fmt(My / 1000, 1)} N·m`),
+        noteLigne("th,req", `1,15·4·√(My,k/(fh,k·d)) — th1 = ${fr1(p.t1)} mm ${p.encastre ? "(boulon encastré : th1,eff = max(t1 ; th,req))" : ""}`, `${fmt(threq)} mm`),
+        noteLigne("FD,k (boulon)", `1,15·2·√(My,k·fh,k·d)·min(1 ; th1,eff/th,req) = 1,15·2·√(${fmt(My, 0)}·${fmt(fh, 1)}·${fr2(p.d)})·${fr2(Math.min(1, th1eff / threq))}`, `${fmt(Fbolt, 0)} N`, true),
+      ]));
+    }
+
+    const perConn = r.F + Fbolt;
+    note.push(noteSection("Résistance par connecteur (connecteur + boulon)", "§11.7.3(1)", [
+      noteLigne("Fv,0,k", `Fv,0,k,con${p.bouton ? " + FD,k,boulon = " + fmt(r.F, 0) + " + " + fmt(Fbolt, 0) : ""}`, `${fmt(perConn, 0)} N`, true),
+    ]));
+
+    const FvRdConn = perConn * km / GAMMA.R;
+    const total = p.ntotal * FvRdConn;
+    note.push(noteSection("Résistance de l'assemblage", "§11.7", [
+      noteLigne("Fv,Rd / connecteur", `kmod/γR·Fv,0,k = ${fr2(km)}/${fr2(GAMMA.R)}·${fmt(perConn, 0)}`, `${fmt(FvRdConn, 0)} N`),
+      noteLigne("Fv,Rd", `n·Fv,Rd,con = ${p.ntotal}·${fmt(FvRdConn, 0)}`, `${fmt(total, 0)} N`, true),
+      noteLigne("Taux de travail", p.fved > 0 ? `Fv,Ed / Fv,Rd = ${fmt(p.fved, 0)} / ${fmt(total, 0)}` : "effort non renseigné", p.fved > 0 ? fmt(p.fved / total * 100) + " %" : "—", true),
+    ]));
+
+    const t = taux(p.fved, total);
+    let html = tauxHTML("Taux de travail de l'assemblage", p.fved, total);
+    html += `<div class="grille">
+      <div class="tuile ${t && t.pct > 100 ? "rouge" : "verte"}"><div class="nom">Résistance de l'assemblage Fv,Rd</div><div class="val">${fmt(total, 0)} N</div><div class="det">n·kmod/γR·Fv,0,k — n = ${p.ntotal}</div></div>
+      <div class="tuile"><div class="nom">Fv,0,k par connecteur</div><div class="val">${fmt(perConn, 0)} N</div><div class="det">connecteur ${fmt(r.F, 0)} N + boulon ${fmt(Fbolt, 0)} N — §11.7.3(1)</div></div>
+      <div class="tuile"><div class="nom">Fv,0,k connecteur seul</div><div class="val">${fmt(r.F, 0)} N</div><div class="det">min[(a) ${fmt(r.modeA, 0)} ; (b) ${fmt(r.modeB, 0)}] — (11.65)</div></div>
+      <div class="tuile"><div class="nom">Coefficients k1 · k2 · k3</div><div class="val">${fmt(r.k1, 2)} · ${fmt(r.k2, 2)} · ${fmt(r.k3, 2)}</div><div class="det">(11.66) / (11.67) / (11.68)</div></div>
+    </div>
+    <table class="res"><tr><th>Vérification</th><th>Valeur</th><th>Requise</th><th>Statut</th></tr>
+    <tr><td>t1 (élément extérieur)</td><td>${fmt(p.t1)} mm</td><td>≥ 2,25·th = ${fmt(2.25 * p.th)} mm</td><td>${p.t1 >= 2.25 * p.th ? "✔" : "✘"}</td></tr>
+    <tr><td>t2 (élément intérieur)</td><td>${fmt(p.t2)} mm</td><td>≥ 3,75·th = ${fmt(3.75 * p.th)} mm</td><td>${p.t2 >= 3.75 * p.th ? "✔" : "✘"}</td></tr></table>
+    <p class="reference">§11.7.2(3) : épaisseurs minimales ; k4 = ${fmt(p.k4, 2)} (11.70) ; k5 = ${fmt(p.k5, 2)} (11.71). Espacements : Tableau 11.16 — voir l'application « Espacements ».</p>`;
+
+    $("zoneRes").innerHTML = html;
+    $("zoneSchema").innerHTML = svgAssemblage(
+      [{ nom: "Élément extérieur", ep: p.t1, type: p.k4 === 1.1 ? "acier" : "bois" }, { nom: "Élément intérieur", ep: p.t2, type: "bois" }],
+      Math.min(p.dcon, 40), `Anneau fendu dcon = ${fr2(p.dcon)} mm + boulon d = ${fr2(p.d)} mm — simple cisaillement`);
+    $("zoneNote").innerHTML = noteHTML(
+      `Assemblage par anneaux fendus / plaques de cisaillement. Norme : FprEN 1995-1-1:2025 (F), §11.7.2 ; kmod Tableau 5.4 ; γR = 1,30 Tableau 4.4 (NDP). Valeurs recommandées.`,
+      note);
+  } catch (e) {
+    $("zoneRes").innerHTML = `<div class="notice warn">${e.message}</div>`;
+    $("zoneNote").innerHTML = `<div class="reference">Calcul impossible : ${e.message}</div>`;
+  }
+}
+
+["assemblage","k5","th"].forEach(id => $(id).addEventListener("change", majAide));
+majAide();
+$("btn").addEventListener("click", calculer);
+calculer();
+</script>
+</body>
+</html>
