@@ -1,0 +1,389 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raideurs d’assemblage • EC5</title>
+<style>
+*{box-sizing:border-box}body{background:#eef2f3;color:#19354a;font:15px/1.5 system-ui;margin:0}main{max-width:1120px;margin:auto;padding:24px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,4vw,34px);letter-spacing:-1px;margin:4px 0}b,h2{color:#006d65}b{letter-spacing:1.5px;font-size:12px}h2{font-size:17px;margin:0 0 12px}button{background:#17384d;color:white;padding:10px 15px;border:none;border-radius:6px;cursor:pointer}article{display:grid;grid-template-columns:37% 1fr;gap:16px}section,details{background:white;border:1px solid #d5e0e2;padding:19px;border-radius:12px;margin-bottom:14px}form{display:grid;grid-template-columns:1fr 1fr;gap:11px}label{font-size:13px;font-weight:600;min-width:0}input,select{width:100%;margin-top:4px;color:#075b86;font:inherit;background:#f4f9fc;padding:9px;border:1px solid #bfd2de;border-radius:5px}.all,form h2{grid-column:1/-1}form h2{margin:4px 0 0}p,small{font-size:13px}aside{background:#fff1d7;color:#764510;padding:11px 15px;border-radius:7px;margin:15px 0;font-size:14px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px 5px;border-bottom:1px solid #dae5e7}th{font-size:13px}td:first-child,th:first-child{text-align:left}tbody tr:first-child{background:#e2f5ef;color:#00665e;font-weight:bold}svg{width:100%;height:220px;background:#f4f7f8;border-radius:8px}summary{cursor:pointer;font-weight:bold}.scroll{overflow:auto}#err{color:#ad3522;font-weight:bold} [hidden]{display:none!important}
+@media(max-width:780px){article{display:block}main{padding:10px}section{padding:12px}td{font-size:13px}}
+@media print{body{background:white}main{padding:0}button{display:none}section{padding:9px}svg{height:170px}article{display:grid;grid-template-columns:37% 1fr}td{font-size:12px}details{break-inside:avoid}}
+
+nav{display:flex;gap:6px;margin:18px 0 8px}nav button{flex:1;background:#d9e3e7;color:#23455a;font-size:15px;font-weight:650}button[aria-pressed=true]{background:#006b62;color:white}button{padding:9px 12px}svg{height:auto;touch-action:none;cursor:grab;background:linear-gradient(#eff5f7,#fafbfa)}svg:active{cursor:grabbing}#view button{font-size:12px;padding:6px 10px}input[readonly]{background:#eee;color:#35495b}small{display:block;color:#466071}#info,#formula{font-size:14px}#formula{border-left:3px solid #009584;padding-left:12px}a{color:#006d65}details summary{line-height:1.6}#catalog{columns:2;column-gap:24px}#catalog table{break-inside:avoid;font-size:13px;margin:8px 0}#catalog td{padding:3px}input[type=range]{accent-color:#00776f;padding:0}form{align-content:start}aside{margin:10px 0}#controls{margin-top:5px}label small{font-weight:400} @media(max-width:600px){#catalog{columns:1}nav button{font-size:13px}}@media print{nav button[aria-pressed=true]{display:block;color:black}#view,#controls{display:none}svg{height:200px}main{font-size:12px}form{gap:4px}input,select{padding:3px}article{grid-template-columns:38% 1fr}#out{break-inside:avoid}}
+#acord{border-top:5px solid #006d65;scroll-margin:12px}.settings{display:grid;grid-template-columns:1.55fr 1fr 1.35fr;gap:12px;margin:12px 0}#acord tbody tr{background:white;color:#19354a;font-weight:400}#acord td:nth-child(3),#acord th:nth-child(3){background:#e2f5ef;color:#00665e;font-weight:700}#acord td:nth-child(2),#acord th:nth-child(2){text-align:left}#acord td.num{cursor:text;user-select:all;white-space:nowrap}#acord .copy{padding:5px 9px;font-size:12px}#acord .grey td{color:#60727d;background:#f4f6f7;font-size:13px;font-weight:400}#acord td{padding:9px}#acord .bar span{color:#006d65;font-weight:bold;font-size:13px}#acord h2{margin-bottom:0}#acord table{min-width:585px}#copyMsg{color:#006d65}#jump{display:inline-block;margin:5px 10px 5px 0;font-weight:bold}#acord select{font-size:14px}
+@media(max-width:750px){.settings{grid-template-columns:1fr}#acord td{padding:7px 4px}#acord table{min-width:490px;font-size:13px}}
+@media print{#acord{break-inside:avoid}#jump,#copyMsg,.copyCol{display:none}#acord table{min-width:0}#acord select{font-size:11px}.settings{grid-template-columns:1.55fr 1fr 1.35fr}}
+#regular{display:grid;grid-template-columns:1fr 1fr;gap:11px}#regular[hidden],#manual[hidden],#geometry[hidden]{display:none!important}
+#xy{width:100%;resize:vertical;min-height:110px;border:1px solid #99b4c3;border-radius:6px;padding:9px;color:#075b86;background:#f4f9fc;tab-size:10;font:15px/1.6 monospace}#manual button,#regular button{padding:7px 10px;font-size:12px}#localError{color:#a53515}#geometry{background:#e2f5ef;padding:10px 12px;border-radius:7px;margin:12px 0}#geometry strong{color:#006d65}#audit{padding:10px;margin:10px 0}#audit td{font-size:13px;font-weight:400;background:white;color:#19354a;padding:5px}#audit .scroll{max-height:300px}#audit th{position:sticky;top:0;background:#edf4f6}#audit summary{font-size:14px}#acG{font-weight:bold;color:#006d65}#manual .bar{gap:4px}article>*{min-width:0}
+@media print{#audit .scroll{max-height:none}#audit{break-inside:auto}#manual textarea{display:none}#manual label,#manual small{display:none}#audit tr{break-inside:avoid}}
+#playBox{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:8px;background:#edf6f5}#playBox[hidden],#bores[hidden],#slide[hidden],#impact[hidden]{display:none!important}#bores{display:grid;grid-template-columns:1fr 1fr;gap:10px}#impact{background:#f0f7f6;padding:12px;border-radius:8px;margin:12px 0}#impact p{margin:4px 0}#impact strong{color:#006d65}#rows .baseline{font-size:13px;color:#516778;background:#f4f7f8}#playError{color:#a53618}#copyMsg{overflow-wrap:anywhere}
+#rows tr.baseline+tr{background:#e2f5ef;color:#00665e;font-weight:bold}button.tip{display:inline-grid;place-items:center;background:#e1f3f1;color:#005952;border:1px solid #78afa9;border-radius:50%;width:23px;height:23px;font:bold 16px Georgia;padding:0;margin:0 4px;vertical-align:middle}button.tip:hover,button.tip:focus{background:#006b62;color:white}dialog{border:none;border-radius:16px;width:min(93vw,540px);padding:22px;color:#19354a;box-shadow:0 12px 52px #142c4144}dialog::backdrop{background:#0b223775}dialog p{font-size:15px}#forceView,#travel,#helpPlot{cursor:default;touch-action:auto}#direction .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}#direction h2{margin:0}#degrees{font-weight:bold;font-size:19px;color:#006b62}#forceRange{width:100%;margin:12px 0}#forceSummary{padding:10px;background:#e2f5ef;border-radius:8px}#direction td{padding:8px 4px}#direction th{font-size:12px}#direction .bar button:not(.tip){padding:6px 10px}#direction .bar{gap:6px}#direction .scroll table{min-width:355px}#travel{margin-top:7px}#helpPlot{background:white}#direction label{display:block}#helpTitle{margin:0}#forceView{max-height:230px}#courseGuide{font-size:13px}#courseGuide summary{font-weight:bold}#direction input{min-width:0}#direction{scroll-margin:10px}.tip:focus-visible{outline:2px solid #074985}#forceHint{color:#8e3418}#form label{line-height:1.55}
+@media print{dialog,button.tip,#forceRange{display:none!important}#direction{break-inside:avoid}#direction svg{height:150px}#travel{height:auto}}
+#direction .two label{display:inline}#direction .two>div,#form>div{min-width:0}#form div>small{font-size:12px}</style><main><header><div><b>STRUCTURES BOIS　 /　 EC5</b><h1>Raideurs d’assemblage</h1></div><div><a id="jump" href="#acord">Saisie ACORD ↓</a><button onclick="location.reload()">Exemple initial</button> <button onclick="print()">Imprimer / PDF</button></div></header>
+<nav><button id="nf" onclick="switchTo(false)">NF EN 1995-1-1 · 2005 + A1/A2</button><button id="pr" onclick="switchTo(true)">Projet FprEN · 2025</button></nav>
+<small id="ref"></small>
+<aside>Pré-étude en cisaillement latéral • Même géométrie dans les deux onglets. Vérifier le texte applicable, l’annexe nationale, les axes et les unités d’Acord Bois. Les dimensions initiales sont fictives.</aside>
+<article><section><form id="form" onsubmit="return false">
+<h2>01　Pièces assemblées</h2>
+<div class="all"><label for="mat">Nature de la liaison</label><button type="button" class="tip" aria-label="Aide · Nature de la liaison" aria-haspopup="dialog" onclick="openHelp('mat')">i</button><select id="mat"><option>Bois / bois à fils parallèles</option><option>Bois / acier extérieur</option><option>Bois / panneau</option></select></div>
+<div class="all"><label for="c1">Bois 1 · classe et ρ moyenne (kg/m³)</label><button type="button" class="tip" aria-label="Aide · Classe du bois 1" aria-haspopup="dialog" onclick="openHelp('c1')">i</button><select id="c1"></select></div>
+<label>ρ moy. 1 · kg/m³<input id="r" value="420"></label><label>Épaisseur 1 · mm<input id="t1" value="80"></label>
+<div class="all" id="wood"><label for="c2">Bois 2 · classe et ρ moyenne (kg/m³)</label><button type="button" class="tip" aria-label="Aide · Classe du bois 2" aria-haspopup="dialog" onclick="openHelp('c2')">i</button><select id="c2"></select></div>
+<div class="all" id="panel"><label for="board">Panneau extérieur</label><button type="button" class="tip" aria-label="Aide · Type de panneau" aria-haspopup="dialog" onclick="openHelp('board')">i</button><select id="board"><option>OSB/3 ou OSB/4</option><option>OSB/2</option><option>Contreplaqué EN 636-3 S</option><option>Particules P5</option><option>Particules P7</option></select><small>Saisir la masse volumique moyenne déclarée du panneau. Hors fibres tendres.</small></div>
+<label id="second">ρ moy. 2 · kg/m³<input id="s" value="420"></label><label id="panelrho">ρ panneau · kg/m³<input id="rp" placeholder="Fiche produit"></label><label>Épaisseur 2 · mm<input id="t2" value="60"></label>
+<h2>02　Fixations</h2>
+<div class="all"><label for="type">Type d’organe</label><button type="button" class="tip" aria-label="Aide · Organe de fixation" aria-haspopup="dialog" onclick="openHelp('type')">i</button><select id="type"><option>Broche</option><option>Boulon</option><option>Pointe sans avant-trou</option><option>Pointe avec avant-trou</option><option>Tire-fond / vis à bois</option><option>Anneau A ou plaque B</option><option>Crampon C1 à C9</option><option>Crampon C10 ou C11</option><option>Agrafe non revêtue</option><option>Agrafe revêtue bois-panneau</option></select></div>
+<label><span id="diam">Diamètre d</span> · mm<input id="d" value="12"></label><label id="core">Ø intérieur d₁ · mm<input id="d1" placeholder="Filetage"></label>
+<div class="all"><label for="m">Plans de cisaillement par organe traversant</label><button type="button" class="tip" aria-label="Aide · Plans de cisaillement" aria-haspopup="dialog" onclick="openHelp('m')">i</button><select id="m"><option value="1">1 · simple cisaillement</option><option value="2">2 · double symétrique</option></select><small id="stack"></small></div>
+<div class="all" id="fix"><label for="factor">Facteur bois-acier</label><button type="button" class="tip" aria-label="Aide · Maintien dans l’acier" aria-haspopup="dialog" onclick="openHelp('factor')">i</button><select id="factor"><option value="1">× 1 · sans majoration</option><option value="2">× 2 · hypothèse à justifier</option></select><small id="steel"></small></div>
+<h2>03　Position des connecteurs</h2>
+<div class="all"><label for="layout">Implantation dans le plan local</label><button type="button" class="tip" aria-label="Aide · Position des fixations" aria-haspopup="dialog" onclick="openHelp('layout')">i</button><select id="layout"><option>Grille régulière</option><option>Coordonnées libres X et Y</option></select></div>
+<div id="regular" class="all">
+<label>Organes par file X<input id="nx" value="2"></label><label>Files selon Y<input id="ny" value="2"></label>
+<label>Entraxe X · mm<input id="a" value="120"></label><label>Entraxe Y · mm<input id="h" value="80"></label>
+<button type="button" class="all" onclick="fromGrid()">Modifier cette grille en coordonnées libres</button></div>
+<div class="all" id="manual" hidden>
+<label for="xy">X et Y en mm · une fixation par ligne</label>
+<textarea spellcheck="false" id="xy" rows="6" aria-describedby="hint">0 ; 0
+120 ; 0
+0 ; 90</textarea>
+<small id="hint">Exemple en L. Remplacer les lignes ou coller deux colonnes Excel sans en-tête. Séparer X et Y par un point-virgule, une tabulation ou un espace. Décimales avec virgule ou point. Valeurs négatives admises.</small>
+<div class="bar"><button type="button" onclick="appendRow()">+ Ligne</button><button type="button" onclick="orient(0,0)">Vue de face</button><button type="button" onclick="exportXY()">Exporter CSV</button></div>
+<small>Pour supprimer un connecteur, effacer sa ligne. Les deux modes conservent leurs données pendant la session. Le fichier CSV conserve les coordonnées seules.</small></div>
+<small class="all">Origine libre en mode coordonnées. En grille, la première fixation en bas à gauche vaut (0, 0). X suit le fil du bois 1. Y est perpendiculaire au fil. Les fixations ont toutes les mêmes caractéristiques.</small>
+<small class="all" id="localError" role="alert"></small>
+<h2>04　Jeu de l’assemblage</h2>
+<div class="all"><label for="play">Glissement initial</label><button type="button" class="tip" aria-label="Aide · Glissement initial" aria-haspopup="dialog" onclick="openHelp('play')">i</button><select id="play"><option>Sans jeu</option><option>Jeu effectif saisi en mm</option><option>Diamètres de perçage · broche ou boulon</option></select></div>
+<div id="playBox" class="all" hidden>
+<div id="slide" class="all"><label for="slip">Jeu effectif u₀ · mm</label><button type="button" class="tip" aria-label="Aide · Jeu effectif" aria-haspopup="dialog" onclick="openHelp('slip')">i</button><input id="slip" placeholder="Ex. 0,5"></div>
+<div id="bores" class="all"><label>Ø trou 1 · mm<input id="hole1" placeholder="Pièce 1"></label><label>Ø trou 2 · mm<input id="hole2" placeholder="Pièce 2"></label></div>
+<small class="all" id="slipInfo"></small>
+<div class="all" id="courseGuide"><strong>Qu’est-ce que la course ?</strong>
+<small>C’est le déplacement relatif des deux pièces, jeu compris. Avec 1 mm de jeu et 2 mm de course, il reste 1 mm de déformation après contact.</small>
+<svg id="travel" viewBox="0 0 330 128" role="img" aria-label="Décomposition du déplacement total en jeu et déplacement après contact"></svg>
+<small id="travelNote"></small><a href="#direction">Je connais plutôt l’effort F ↓</a></div>
+<div><label for="uxRef">Déplacement total X · mm</label><button type="button" class="tip" aria-label="Aide · Course suivant X" aria-haspopup="dialog" onclick="openHelp('uxRef')">i</button><input id="uxRef" placeholder="Ex. 2"></div>
+<div><label for="uyRef">Déplacement total Y · mm</label><button type="button" class="tip" aria-label="Aide · Course suivant Y" aria-haspopup="dialog" onclick="openHelp('uyRef')">i</button><input id="uyRef" placeholder="Ex. 2"></div>
+<div class="all"><label for="angRef">Rotation autour de G · mrad</label><button type="button" class="tip" aria-label="Aide · Rotation de référence" aria-haspopup="dialog" onclick="openHelp('angRef')">i</button><input id="angRef" placeholder="Ex. 10 pour 0,010 rad"></div>
+<small class="all">Laisser vide une amplitude inconnue. Zéro signifie aucun mouvement, donc aucune raideur sécante déterminable. Ces essais indépendants alimentent les ressorts ACORD. Pour une charge oblique, utiliser le calcul suivant F.</small></div>
+<small class="all" id="playError" role="alert"></small>
+<h2>05　Fluage et résultats</h2>
+<div class="all"><label for="sc">Classe de service</label><button type="button" class="tip" aria-label="Aide · Classe de service" aria-haspopup="dialog" onclick="openHelp('sc')">i</button><select id="sc"><option>1</option><option>2</option><option>3</option><option>kdef personnalisés</option></select></div>
+<label>kdef matériau 1<input id="k" value="0,6"></label><label id="other">kdef matériau 2<input id="l" value="0,6"></label>
+<label class="all" id="psiBox">ψ₂ de l’action déterminante à l’ELU<input id="psi" value="1"><small>1 pour une action permanente. Adapter selon EN 1990 et son annexe nationale.</small></label>
+<div class="all"><label for="units">Unités de sortie</label><button type="button" class="tip" aria-label="Aide · Unités de calcul" aria-haspopup="dialog" onclick="openHelp('units')">i</button><select id="units"><option>kN/m et kN·m/rad</option><option>N/mm et N·mm/rad</option><option>kN/mm et kN·m/rad</option><option>daN/cm et daN·m/rad</option></select></div>
+</form></section>
+<div><section><div class="bar"><h2>Implantation des fixations</h2><div id="view"><button onclick="orient(34,22)">3D</button> <button onclick="orient(0,0)">Face</button> <button onclick="orient(90,0)">Profil</button></div></div>
+<svg id="plot" viewBox="0 0 600 355" aria-label="Vue en projection orthographique de la liaison"></svg>
+<div id="controls"><label>Éclaté de la liaison<input type="range" min="0" max="140" value="56" id="gap" oninput="calc()"></label></div>
+<small id="count"></small><small>Faire glisser la vue pour tourner. Les plans turquoise indiquent les interfaces au milieu de chaque écartement. Les tiges sont schématiques. Les marges de bois sont graphiques.</small>
+<div id="geometry" hidden><strong id="center"></strong><small id="files"></small></div>
+<div id="err" role="alert"></div></section>
+<section id="direction">
+<div class="bar"><h2>Effort F et fil du bois</h2><span id="degrees"></span></div>
+<small>Vue de face dans le plan de liaison. Le fil du bois 1 suit X.</small>
+<svg id="forceView" viewBox="0 0 460 206" role="img" aria-label="Inclinaison de la force par rapport aux fibres"></svg>
+<div class="bar"><label for="forceRange">Angle α avec le fil</label><button type="button" onclick="setAngle(0)">0°</button><button type="button" onclick="setAngle(45)">45°</button><button type="button" onclick="setAngle(90)">90°</button></div>
+<input type="range" min="0" max="90" value="0" step="0.1" id="forceRange" aria-label="Angle de la force en degrés" oninput="setAngle(this.value)">
+<div class="two"><div><label for="alpha">Angle α · degrés</label><button type="button" class="tip" aria-label="Aide · Angle entre F et les fibres" aria-haspopup="dialog" onclick="openHelp('alpha')">i</button><input id="alpha" value="0" inputmode="decimal" oninput="calc()"></div><small>0° parallèle au fil<br>90° perpendiculaire</small>
+<div><label for="loadS">F ELS · kN</label><button type="button" class="tip" aria-label="Aide · Effort de service" aria-haspopup="dialog" onclick="openHelp('loadS')">i</button><input id="loadS" inputmode="decimal" placeholder="Facultatif" oninput="calc()"></div>
+<div><label for="loadU">F ELU · kN</label><button type="button" class="tip" aria-label="Aide · Effort ultime" aria-haspopup="dialog" onclick="openHelp('loadU')">i</button><input id="loadU" inputmode="decimal" placeholder="Facultatif" oninput="calc()"></div></div>
+<p id="forceHint" role="status"></p><div id="forceResult" hidden>
+<p id="forceSummary"></p><div class="scroll"><table><thead><tr><th>État</th><th>Kα après<br>contact</th><th>Course<br>mm</th><th>Kα jeu<br>inclus</th></tr></thead><tbody id="forceRows"></tbody></table></div>
+<p id="forceCalc"></p></div>
+<small>Effort latéral total du groupe, appliqué en G sans moment. Chaque état utilise son propre effort. La raideur suivant F est une estimation pour une direction unique. Les ressorts ACORD restent dans les axes principaux. Ne pas additionner Kα à Kx et Ky.</small>
+</section>
+<section id="out" aria-live="polite"><b id="edition"></b><h2>Ressorts équivalents de la liaison</h2><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div id="impact" hidden><strong id="loss"></strong><p id="contacts"></p><small>La ligne grise donne la référence sans jeu. Les autres lignes utilisent les mêmes amplitudes pour comparer les états. Adapter les amplitudes à chaque analyse. Un zéro avant contact ne définit pas un appui libre permanent.</small></div><small>Raideurs arrondies à l’unité. « &lt; 1 » désigne une valeur positive inférieure à une unité. Le calcul et la copie ACORD conservent les décimales utiles.</small><details id="audit"><summary>Coordonnées et contribution de chaque fixation</summary><p id="detailNote"></p><div class="scroll"><table><thead><tr><th>N°</th><th>X</th><th>Y</th><th>ΔX</th><th>ΔY</th><th>Kθ ELS<br>kN·m/rad</th></tr></thead><tbody id="auditBody"></tbody></table></div></details><p id="info"></p><p id="formula"></p><aside id="warn"></aside><small>Utiliser les valeurs finales dans les analyses concernées par le fluage, sans le compter deux fois. La ligne ELU final de la NF suppose une redistribution sensible aux rigidités.</small></section>
+<section><h2>Lire la géométrie</h2><p><strong>X</strong> suit le fil du bois 1. <strong>Y</strong> est perpendiculaire au fil dans le plan de liaison. <strong>Z</strong> traverse les pièces et porte la rotation en G.</p>
+<p>Deux pièces reliées par quatre boulons donnent quatre organes et un plan par boulon. Trois pièces avec quatre boulons traversants donnent deux plans par boulon si les faces extérieures travaillent ensemble. Deux séries de vis courtes indépendantes se modélisent séparément.</p>
+<p><strong>Bois-panneau</strong> • Le panneau extérieur remplace le bois 2. Sa masse volumique et son fluage lui sont propres. La grille représente les fixations locales, pas la rigidité complète d’un mur de contreventement.</p></section></div></article>
+<section id="acord">
+<div class="bar"><h2>Valeurs à renseigner dans ACORD Bois</h2><span id="acState"></span></div>
+<p>Choisir les axes du repère utilisé pour l’appui, en tenant compte d’un éventuel changement de repères. La rotation de la vue 3D ne modifie pas ces axes. Le nœud doit correspondre au centre G.</p>
+<p id="acG"></p><div class="settings" oninput="calc()">
+<div><label for="axes">Plan de liaison et direction du fil du bois 1</label><button type="button" class="tip" aria-label="Aide · Repère de l’appui" aria-haspopup="dialog" onclick="openHelp('axes')">i</button><select id="axes">
+<option>Choisir le plan et le fil…</option><option>XY · fil X · rotation Z</option><option>XY · fil Y · rotation Z</option><option>XZ · fil X · rotation Y</option><option>XZ · fil Z · rotation Y</option><option>YZ · fil Y · rotation X</option><option>YZ · fil Z · rotation X</option></select></div>
+<div><label for="acUnit">Unité ACORD en translation</label><button type="button" class="tip" aria-label="Aide · Unités ACORD" aria-haspopup="dialog" onclick="openHelp('acUnit')">i</button><select id="acUnit"><option>kN/m</option><option>N/mm</option><option>kN/mm</option><option>daN/cm</option><option>N/m</option><option>kN/cm</option><option>daN/mm</option></select></div>
+<div><label for="mode">Colonne à copier</label><button type="button" class="tip" aria-label="Aide · État à transférer" aria-haspopup="dialog" onclick="openHelp('mode')">i</button><select id="mode"><option>ELS instantané · référence</option><option>ELU initial · saisie manuelle</option></select></div>
+</div>
+<small>La capture confirme les rotations en kN·m/rad. Vérifier l’unité des translations après avoir décoché la direction concernée. Les unités de cette rubrique sont indépendantes du tableau de calcul.</small>
+<aside id="acHelp" role="status"></aside>
+<div id="acBlock" hidden><div class="scroll"><table><thead><tr><th>ACORD</th><th>Composante</th><th id="primary"></th><th id="compare"></th><th>Unité</th><th class="copyCol">Saisie</th></tr></thead><tbody id="acRows"></tbody></table></div>
+<p id="copyMsg" role="status"></p><p id="difference"></p>
+<small>Dans « Conditions d’appui », décocher « imposé » uniquement pour une direction à modéliser par un ressort. Saisir le nombre dans le champ de raideur, jamais dans le déplacement en mm. Un tiret laisse la direction à définir séparément. Ne pas le remplacer par 0. Avec jeu, une raideur nulle peut être temporaire avant la mise en contact.</small></div>
+<p><strong>Passage à l’ELU</strong> · L’<a href="https://acord.io/ACORD/History/">historique ACORD-Bat, 6.0.4_BAT_9</a> décrit la conversion automatique pour les liaisons bois. Son application aux ressorts d’appui génériques reste à vérifier dans ta version. Si elle est active pour cet appui et que les amplitudes de référence restent identiques, saisir l’ELS et laisser ACORD appliquer les ⅔ une seule fois. Sinon, utiliser des propriétés distinctes par analyse. L’ELS ne garantit pas une enveloppe défavorable des réactions.</p>
+<small>Pour le long terme, utiliser la méthode de fluage de l’analyse concernée. Cette rubrique ne transfère que les valeurs initiales. Elle ne modélise ni les effets d’excentrement, ni la souplesse de la fondation, ni les axes inclinés par rapport au repère de saisie.</small></section>
+<details open><summary>Quand le métal maintient-il suffisamment la tige ?</summary>
+<p><strong>NF, § 7.1(3)</strong> • La masse volumique est celle du bois. Le doublement est facultatif. Pour le bois-acier, le préréglage NF est × 2, modifiable. Le projet 2025 démarre à × 1. Un changement de référentiel ou de matériaux rétablit ces préréglages.</p>
+<p><strong>FprEN, § 11.3.8.2(5) et § 11.2.3.2(8)</strong> • Le doublement suppose un maintien suffisant dans le métal. Le texte permet de présumer un encastrement suffisant dans une plaque extérieure en acier d’épaisseur au moins égale à d lorsque la tige s’insère librement conformément à l’EN 1090-2 ou en présence de rondelles ou de têtes plates. Vérifier le détail réel, les tolérances, le contact et le montage. Le couple de serrage seul ne démontre pas cette condition.</p>
+<p>Pour d = 12 mm, une plaque extérieure de 12 mm satisfait le critère d’épaisseur. Une plaque de 6 mm ne le satisfait pas. L’outil limite l’option × 2 du projet à la présomption ci-dessus après confirmation manuelle. Une âme métallique centrale requiert une justification distincte. Le facteur × 2 ne supprime pas le jeu. Le renseigner à la rubrique 04 si nécessaire.</p></details>
+<details><summary>Bibliothèque des bois · ρ caractéristique et moyenne en kg/m³</summary>
+<p>C et D désignent les classes de bois de structure classés en flexion, généralement résineux et feuillus respectivement. GL désigne le lamellé-collé, homogène (h) ou combiné (c). Le nombre indique la résistance caractéristique en flexion en MPa. Le calcul du glissement emploie la colonne ρ moyenne. Vérifier le classement du produit livré. Une essence seule ne détermine pas sa classe.</p><div id="catalog"></div>
+<p>Sources des classes sélectionnées • <a href="https://pure.coventry.ac.uk/ws/portalfiles/portal/101349643/Wood_Chapter2.pdf#page=14">EN 338:2016, tableaux reproduits par Coventry University</a> · <a href="https://www.limtreforeningen.no/images/Limtreboka_2015_el2.pdf#page=25">EN 14080:2013, Limtreboka, tableaux 1-1 et 1-2</a>. Pour les produits spéciaux, vérifier le domaine d’emploi avant de saisir une masse personnalisée.</p></details>
+<details open><summary>Hypothèses, formules et limites</summary>
+<p><strong>Translation</strong> • K₀ vaut pour une fixation et un plan avant correction. Pour deux produits bois, ρ = √(ρ₁ρ₂). En NF, les ressorts sont supposés isotropes et additionnés en parallèle (tableau 7.1, p. 51). Dans le projet, Kᵧ = Kₓ/2 et l’effectif vaut Σ min(nₓ,ᵢ, 6) sur les files parallèles à X, chaque effectif étant limité à six, suivant le fil du bois 1 (11.26–27, p. 206–207). Les deux axes sont des cas principaux. Pour un angle intermédiaire, le projet permet une interpolation linéaire distincte de ce modèle à deux ressorts.</p>
+<p><strong>Agrafes</strong> • Saisir le nombre d’agrafes entières. Le tableau 7.1 est appliqué par agrafe et le tableau 11.12 par jambe, avec deux jambes au même point pour la rotation. Le plafond de groupe du projet est appliqué aux agrafes entières. Vérifier l’implantation réelle des jambes. Les vis de la NF sont limitées aux tire-fonds. Les produits sous ETE demandent une vérification particulière.</p>
+<p><strong>Effort incliné</strong> • Pour le projet FprEN d’avril 2025, § 11.3.8.2(6), interpolation linéaire dans le plan, Kα = K∥ (1 − α/180), pour α de 0 à 90 degrés. Pour la NF fournie, hypothèse isotrope du tableau 7.1. Le calcul à une direction suppose un déplacement colinéaire à l’effort. Il ne décrit pas le mouvement général de deux ressorts orthogonaux. La course estimée pour F positif vaut u₀ + 1 000 F / Kα avec F en kN et Kα en N/mm. La raideur sécante vaut 1 000 F / course. Utiliser une intensité adaptée à l’état étudié. Le jeu est pris en compte une seule fois.</p>
+<p><strong>Centre de rigidité G</strong> • XG = Σ(kᵧᵢ Xᵢ) / Σ kᵧᵢ et YG = Σ(kₓᵢ Yᵢ) / Σ kₓᵢ. Ici les raideurs sont identiques d’une fixation à l’autre dans chaque direction. G correspond donc à la moyenne des positions, même si kₓ et kᵧ diffèrent. Si le plafond du projet intervient, le centre géométrique reste repéré par C et la position effective de G n’est pas estimée.</p>
+<p><strong>Rotation estimée</strong> • Petites rotations, pièces rigides, translation libre du centre G en l’absence de couple excentré, ressorts locaux indépendants. Kθ = Σ(kₓ yᵢ² + kᵧ xᵢ²) en N·mm/rad avec distances à G en mm. Il s’agit d’une approximation mécanique. Au-delà de six organes par file dans le projet, la répartition des raideurs n’est pas donnée par la formule de groupe. Une fixation ponctuelle isolée ne donne aucun couple ici.</p>
+<p><strong>Fluage</strong> • k = 2√(kdef,1 kdef,2) pour deux produits bois avec extension au cas identique, k = 2 kdef,1 avec plaque extérieure (hypothèse pour la NF, § 5.2.2(4) pour le projet). Voir NF (2.13), tableau 3.2 et projet (5.2), tableau 5.5. Corriger le kdef si le bois saturé sèche sous charge. Le mode personnalisé exige de justifier les valeurs et la classe de service.</p>
+<p><strong>Analyses</strong> • ELS final = ELS instantané / (1 + k) pour la part quasi permanente. ELU initial = ⅔ ELS instantané en l’absence de données spécifiques. Pour la NF, ELU final = ELU initial / (1 + ψ₂ k), combinaison des § 2.2.2 et 2.3.2.2. Pour le projet, ELU final = ELU initial / (1 + k), § 4.4 (4.3–5).</p>
+<p><strong>Transfert dans Acord Bois</strong> • Appliquer les composantes locales au centre G. Si le nœud est décalé, représenter le bras rigide ou la matrice couplée. Entre deux pièces mobiles, utiliser une liaison relative. Un appui au sol suppose le support fixe ou sa souplesse modélisée séparément.</p>
+<p><strong>Jeu et raideur sécante</strong> • NF § 7.1, tableau 7.1, note a, et projet § 11.3.8.1, (11.25), figure 11.14. La NF demande de traiter séparément le déplacement dû au jeu. Le projet permet une raideur réduite. Le calcul proposé est une approximation mécanique bilinéaire pour un chargement monotone. Les deux modes utilisent le même modèle, sans réduction forfaitaire.</p>
+<p>Pour une tige centrée, le jeu effectif par interface vaut u₀ = (D₁ − d)/2 + (D₂ − d)/2. Le double cisaillement symétrique ne double pas cette course. Pour un glissement total u, la force vaut K max(0, u − u₀). La raideur sécante est K × max(0, 1 − u₀/u). Ne pas ajouter le jeu une deuxième fois. Les raideurs unitaires K₀, kₓ et kᵧ restent celles après contact.</p>
+<p>En rotation pure autour de G fixé, chaque fixation parcourt uᵢ = |θ| × √(ΔXᵢ² + ΔYᵢ²). Son terme de rotation est multiplié par max(0, 1 − u₀/uᵢ), nul si la course est nulle. G est le centre sans jeu. Une mise en contact dissymétrique peut produire un effort résultant, auquel cas le ressort de rotation isolé est exclu de la copie. Pour un chargement combiné, un trou oblong, un jeu non uniforme, une inversion d’effort ou un mouvement libre de G, étudier les contacts dans un modèle adapté.</p>
+<p><strong>Hors calcul</strong> • Frottement, arrachement, vis inclinées, contact unilatéral, souplesse des pièces et des ancrages. Pas de vérification de résistance, de pénétration, de compatibilité du produit, de fixation des panneaux, de perçage ou de distances minimales. Pour les fibres tendres, le projet prévoit une formule distincte au tableau 11.12, ligne 11.</p></details><dialog id="helpDialog" aria-labelledby="helpTitle"><div class="bar"><h2 id="helpTitle"></h2><button type="button" onclick="document.getElementById('helpDialog').close()">Fermer ×</button></div><p id="helpText"></p><svg id="helpPlot" viewBox="0 0 330 128" hidden></svg><p id="helpMore"></p></dialog></main>
+<script>
+const tips={"mat": ["Nature de la liaison", "Choisir les pièces en contact sur un plan de cisaillement. Bois-bois suppose les fils parallèles. Bois-acier vise une plaque extérieure. Bois-panneau emploie la masse moyenne du panneau.", "Une platine en appui direct, une âme centrale ou des ancrages déformables peuvent demander un modèle supplémentaire."], "c1": ["Classe du bois 1", "Le bois 1 définit l’axe X. Pour le glissement, on utilise sa masse volumique moyenne. Par exemple, le C24 utilise 420 kg/m³.", "Les classes GLh sont homogènes et GLc combinées. Consulter la bibliothèque en bas de page pour distinguer moyenne et valeur caractéristique."], "c2": ["Classe du bois 2", "Choisir la classe de la seconde pièce. Les deux masses moyennes sont combinées par moyenne géométrique.", "En double cisaillement symétrique, les deux pièces extérieures ont la même classe."], "board": ["Type de panneau", "Le choix règle le coefficient de fluage selon la classe de service. La masse moyenne doit être lue sur la fiche du produit.", "Cette liaison locale ne donne pas la raideur d’un mur entier."], "type": ["Organe de fixation", "Choisir le type réellement installé. Pour les pointes, l’avant-trou change la formule de la NF fournie. Pour les vis du projet 2025, relever le diamètre intérieur du filetage.", "Le groupe utilise des fixations identiques. La sélection du type peut réinitialiser le diamètre. Vérifier les valeurs avant calcul."], "m": ["Plans de cisaillement", "Compter les interfaces travaillant en parallèle pour une même fixation. Une broche traversant deux pièces donne un plan. Trois pièces solidarisées symétriquement donnent deux plans.", "Deux vis indépendantes sur des faces opposées ne constituent pas une tige traversante."], "factor": ["Maintien dans l’acier", "Le coefficient × 2 agit sur la raideur après contact. Dans la NF, il est facultatif. Dans le projet, il dépend du maintien de la tige dans le métal.", "Une épaisseur suffisante ne justifie pas à elle seule le doublement. Voir les critères détaillés sous le tableau ACORD."], "layout": ["Position des fixations", "Choisir la grille pour des pas constants. Les coordonnées libres acceptent deux colonnes Excel en mm, avec des valeurs négatives.", "Le centre G est calculé dans ce repère. Une rotation de la vue ne change pas les coordonnées."], "play": ["Glissement initial", "Sans jeu, les pièces transmettent immédiatement l’effort. Avec jeu, elles commencent par se déplacer librement, puis la fixation entre en contact.", "Pour une broche de 12 mm dans deux trous de 13 mm, le modèle centré donne 0,5 + 0,5 = 1 mm de course libre."], "slip": ["Jeu effectif", "Saisir la course libre totale entre les pièces dans un sens. Ne pas additionner le jeu de deux plans symétriques travaillant en parallèle.", "Le jeu est déjà inclus dans le déplacement total."], "angRef": ["Rotation de référence", "Il s’agit de la rotation relative des pièces autour de G. 1 mrad vaut 0,001 radian. À 100 mm du centre, 10 mrad produisent 1 mm de déplacement tangentiel.", "Cette rotation est indépendante de l’angle de la force. Si elle est inconnue, laisser le champ vide."], "sc": ["Classe de service", "Elle dépend des conditions d’humidité en service et du produit. Elle règle le fluage. Vérifier la classe du projet et le domaine d’emploi des matériaux.", "Une valeur absente dans les tableaux demande une justification. Le mode personnalisé permet de saisir des coefficients documentés."], "units": ["Unités de calcul", "Les unités du tableau principal et de la raideur suivant F changent ici. 1 N/mm = 1 kN/m. Les angles de rotation des ressorts sont en radians.", "Le tableau ACORD possède son propre sélecteur."], "axes": ["Repère de l’appui", "Choisir le plan des connecteurs et l’axe suivant le fil du bois 1 dans le repère de saisie. Dans le plan XZ, la rotation s’effectue autour de Y.", "L’angle de F ne fait pas tourner le repère des ressorts. Un tiret indique une valeur non déterminée."], "acUnit": ["Unités ACORD", "Lire l’unité du champ de raideur de translation après avoir décoché la direction imposée. Les rotations sont en kN·m/rad.", "Le bouton Copier utilise les décimales utiles, malgré l’arrondi de l’affichage."], "mode": ["État à transférer", "Choisir l’ELS pour l’analyse de service. En ELU, vérifier si le logiciel applique lui-même la réduction aux appuis génériques.", "Ne pas appliquer deux fois la réduction. Avec jeu, vérifier aussi les amplitudes pour chaque cas de charge."], "alpha": ["Angle entre F et les fibres", "Mesurer le plus petit angle entre la droite d’action de F et le fil du bois 1. Par exemple, une direction à 135° se saisit à 45°.", "Le projet 2025 permet une interpolation linéaire. À 45°, il reste 75 % de la raideur parallèle. La NF fournie est modélisée ici sans réduction angulaire."], "loadS": ["Effort de service", "Saisir en kN la valeur absolue de la résultante latérale transmise par tout le groupe pour le cas ELS étudié.", "Le calcul donne la course totale suivant F. La charge d’une seule fixation ne convient pas."], "loadU": ["Effort ultime", "Saisir la résultante du groupe pour la combinaison ELU étudiée. L’application ne déduit pas la charge ELU de la charge ELS.", "Un effort positif permet de calculer la course avec jeu. Ne pas utiliser cette estimation comme vérification de résistance."], "uxRef": ["Course suivant X", "Mesurer le déplacement relatif entre les deux pièces au droit de la liaison parallèlement au fil. Si elles se déplacent de 5 et 3 mm dans le même sens, la course vaut |5 − 3| = 2 mm.", "Exemple : 1 mm de jeu et 2 mm de déplacement total donnent 1 mm après contact. À cette course, la raideur sécante vaut la moitié de la raideur après contact. Si seul F est connu, utiliser le calcul suivant F."], "uyRef": ["Course suivant Y", "Mesurer le déplacement relatif entre les deux pièces au droit de la liaison perpendiculairement au fil. Si elles se déplacent de 5 et 3 mm dans le même sens, la course vaut |5 − 3| = 2 mm.", "Exemple : 1 mm de jeu et 2 mm de déplacement total donnent 1 mm après contact. À cette course, la raideur sécante vaut la moitié de la raideur après contact. Si seul F est connu, utiliser le calcul suivant F."]};
+function travelArt(g,u){
+ const a=24,b=306,len=b-a,scale=len/Math.max(g,u,0.001),mid=a+scale*g,end=a+scale*u;
+ return '<g font-family="sans-serif" font-size="12" fill="#19354a"><rect width="330" height="128" fill="#f3f8f8"/><text x="165" y="18" text-anchor="middle" font-weight="bold">Course totale · '+fmt(u)+' mm</text><path d="M24 43V31H'+end+'V43" fill="none" stroke="#19354a" stroke-width="1.7"/><rect x="24" y="48" width="282" height="17" rx="3" fill="#d5dfe2"/><rect x="24" y="48" width="'+(Math.min(mid,end)-a)+'" height="17" fill="#e1a34b"/><rect x="'+mid+'" y="48" width="'+Math.max(0,end-mid)+'" height="17" fill="#008878"/><path d="M'+mid+' 43v28" stroke="#754710" stroke-width="2"/><circle cx="23" cy="88" r="5" fill="#e1a34b"/><text x="35" y="92">Jeu à rattraper · '+fmt(g)+' mm</text><circle cx="23" cy="110" r="5" fill="#008878"/><text x="35" y="114">Après contact · '+fmt(Math.max(0,u-g))+' mm</text></g>'
+}
+function coursePicture(g){
+ const x=num('uxRef'),y=num('uyRef'),actual=g>0&&(x>0||y>0)&&Number.isFinite(x+y);
+ const u=actual?(x>0?x:y):2;
+ $('travel').innerHTML=travelArt(actual?g:1,u);
+ txt('travelNote',actual?'Aperçu '+(x>0?'X':'Y')+' · '+(u<=g?'Jeu non dépassé.':Math.round(100*(1-g/u))+' % de la raideur après contact.'):'Exemple illustratif · 2 mm de course, 1 mm de jeu.')
+}
+function openHelp(key){
+ const [title,body,more]=tips[key];txt('helpTitle',title);txt('helpText',body);txt('helpMore',more);
+ $('helpPlot').hidden=!['play','slip','uxRef','uyRef'].includes(key);
+ $('helpPlot').innerHTML=travelArt(1,2);$('helpDialog').showModal()
+}
+function setAngle(v){$('alpha').value=String(v).replace('.',',');calc()}
+function angleValue(){
+ const v=num('alpha');return String($('alpha').value).trim()&&v>=0&&v<=90?v:null
+}
+function anglePicture(){
+ const a=angleValue();$('forceView').innerHTML='';
+ if(a===null){txt('degrees','Angle invalide');return}
+ txt('degrees','α = '+fmt(a)+'°');$('forceRange').value=a;
+ const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),x=95+125*c,y=160-125*s;
+ let grain='';
+ for(let i=0;i<9;i++)grain+='<path d="M32 '+(45+15*i)+'q105 -7 198 0t194 0" fill="none" stroke="#dfb478" stroke-width="1.4"/>';
+ $('forceView').innerHTML='<rect x="23" y="19" width="414" height="171" rx="9" fill="#f8e6cb"/>'+grain+'<path d="M95 26V160H409l-9 -5m9 5l-9 5" fill="none" stroke="#5b452d" stroke-width="1.5"/><path d="M146 160 A51 51 0 0 0 '+(95+51*c)+' '+(160-51*s)+'" stroke="#137970" fill="none" stroke-width="3"/><g transform="translate(95 160) rotate(-'+a+')"><path d="M0 0H112" stroke="#ae3b21" stroke-width="5"/><path d="M125 0L108 -8V8Z" fill="#ae3b21"/></g><circle cx="95" cy="160" r="5" fill="#17384d"/><g font-family="sans-serif" font-size="15" font-weight="bold"><text x="'+(x+10)+'" y="'+(y-3)+'" fill="#972811">F</text><text x="67" y="36">Y</text><text x="300" y="181">X · fil du bois</text><text x="295" y="53" fill="#00685f">α = '+fmt(a)+'°</text><text x="300" y="84" font-size="13">'+(project?'Projet 2025':'NF 2005')+'</text></g>'
+}
+function directionCalc(parallel,gap,A,tr,capped){
+ const a=angleValue();if(a===null){txt('forceHint','Choisir un angle de 0 à 90°.');return}
+ const ratio=project?1-a/180:1,base=parallel*ratio;
+ let notes=[];
+ if(capped)notes.push('Effectif plafonné dans les files parallèles au fil. Centre de rigidité à justifier séparément.');
+ const values=['loadS','loadU'].map((id,i)=>{
+ const k=base/(i?1.5:1),name=i?'ELU initial':'ELS instantané',load=num(id),ok=Number.isFinite(load)&&load>0;
+ if(!ok&&String($(id).value).trim())notes.push(name+' · Saisir une force positive ou laisser vide.');
+ const u=ok?gap+load*1000/k:null,sec=gap===0?k:ok?load*1000/u:null;
+ return '<tr><td>'+name+'</td><td>'+rounded(k*A)+'</td><td>'+(ok?fmt(u):'—')+'</td><td>'+rounded(sec===null?null:sec*A)+'</td></tr>'
+ });
+ txt('forceHint',notes.join(' '));$('forceRows').innerHTML=values.join('');
+ txt('forceSummary',(project?'Projet 2025 · Kα = K∥ × (1 − '+fmt(a)+'/180)':'NF fournie · Kα = K∥ (modèle isotrope)')+' · '+fmt(100*ratio)+' % de K∥. Raideurs en '+tr+'.');
+ txt('forceCalc','Course suivant F = '+fmt(gap)+' mm de jeu + F / Kα après conversion des unités. '+(gap?'Renseigner F pour obtenir la valeur avec jeu. ':'Sans jeu, les deux raideurs coïncident. ')+(project?'§ 11.3.8.2(6), interpolation linéaire.':'Choisir l’onglet Projet 2025 pour activer la réduction angulaire.'));
+ $('forceResult').hidden=false
+}
+
+const $=id=>document.getElementById(id),idx=id=>$(id).selectedIndex,num=id=>Number(String($(id).value).trim().replace(',','.')),fmt=x=>x.toLocaleString('fr-FR',{maximumSignificantDigits:7}),txt=(id,v)=>$(id).textContent=v;
+const groups=[
+['Bois massif · C','C',[14,16,18,20,22,24,27,30,35,40,45,50],[290,310,320,330,340,350,360,380,390,400,410,430],[350,370,380,400,410,420,430,460,470,480,490,520]],
+['Bois massif · D','D',[24,27,30,35,40,45,50,55,60,65,70,75],[485,510,530,540,550,580,620,660,700,750,800,850],[580,610,640,650,660,700,740,790,840,900,960,1020]],
+['Lamellé-collé homogène','GL',[24,26,28,30,32],[385,405,425,430,440],[420,445,460,480,490],'h'],
+['Lamellé-collé combiné','GL',[20,22,24,26,28,30,32],[355,355,365,385,390,390,400],[390,390,400,420,420,430,440],'c']];
+let options='',project=false,az=34,el=22;
+for(const [title,prefix,grades,low,avg,suf=''] of groups){
+ options+='<optgroup label="'+title+'">';let table='<table><caption>'+title+'</caption><thead><tr><th>Classe</th><th>ρk</th><th>ρ moyenne</th></tr></thead><tbody>';
+ grades.forEach((g,i)=>{let name=prefix+g+suf;options+='<option value="'+name+'" data-rho="'+avg[i]+'">'+name+' · '+avg[i]+'</option>';table+='<tr><td>'+name+'</td><td>'+low[i]+'</td><td>'+avg[i]+'</td></tr>'});
+ options+='</optgroup>';$('catalog').innerHTML+=table+'</tbody></table>'}
+for(let id of ['c1','c2']){$(id).innerHTML=options+'<option value="custom">Masse personnalisée</option>';$(id).value='C24'}
+function switchTo(p){project=p;$('factor').value=(!p&&idx('mat')===1)?'2':'1';$('nf').setAttribute('aria-pressed',!p);$('pr').setAttribute('aria-pressed',p);
+txt('ref',p?'Projet d’avril 2025 · § 4.4, 5.2.2 et 11.3.8.2 · Tableau 11.12':'Novembre 2005 · A1 octobre 2008 et A2 juillet 2014 · § 2.2.2, 2.3.2.2 et 7.1 · Tableau 7.1');calc()}
+$('form').oninput=e=>{let id=e.target.id;if(id==='xy')written=true;if(id==='layout'&&idx('layout')){az=0;el=0}if(id==='mat'){$('t2').value=[60,12,18][idx('mat')]}
+if(id==='type'){$('d').value=[12,12,3,3,8,65,62,62,1.6,1.6][idx('type')];$('d1').value=''}
+if(id==='mat')$('factor').value=(!project&&idx('mat')===1)?'2':'1';else if(project&&['type','d','t2','m'].includes(id))$('factor').value='1';calc()}
+function gridXY(n,q,a,h){
+ if(![n,q].every(v=>Number.isInteger(v)&&v>0&&v<=100)||n*q>600||![n===1?1:a,q===1?1:h].every(v=>v>0&&v<1e5))throw Error('Vérifier les entraxes et les effectifs entiers (100 par direction, 600 au total).');
+ return Array.from({length:n*q},(_,i)=>[+(i%n*a).toFixed(9),+(Math.floor(i/n)*h).toFixed(9)])
+}
+function freeXY(){
+ let points=[];
+ for(let [i,line] of $('xy').value.split(/\r?\n/).entries()){
+ if(!line.trim())continue;
+ let parts=line.includes(';')?line.split(';'):line.includes('\t')?line.split('\t'):line.trim().split(/\s+/);
+ if(parts.length!==2||parts.some(v=>!/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(v.trim())))throw Error('Ligne '+(i+1)+' · Saisir deux coordonnées numériques, par exemple -40 ; 85,5.');
+ let pt=parts.map(v=>Number(v.replace(',','.')));
+ if(pt.some(v=>Math.abs(v)>1e7))throw Error('Ligne '+(i+1)+' · Coordonnée hors plage (±10 000 000 mm).');
+ points.push(pt);
+ }
+ if(!points.length||points.length>600)throw Error('Saisir entre 1 et 600 fixations.');
+ return points
+}
+let written=false;
+function fromGrid(){
+ let points;
+ try{points=gridXY(num('nx'),num('ny'),num('nx')===1?0:num('a'),num('ny')===1?0:num('h'))}catch(e){txt('localError',e.message);return}
+ if(written&&!confirm('Remplacer les coordonnées libres par la grille actuelle ?'))return;
+ $('xy').value=points.map(v=>v.join(' ; ')).join('\n');written=true;$('layout').selectedIndex=1;orient(0,0)
+}
+function appendRow(){let box=$('xy');box.value=box.value.trimEnd()+'\n';box.focus();box.setSelectionRange(box.value.length,box.value.length);box.scrollTop=box.scrollHeight}
+function exportXY(){
+ try{let rows=freeXY().map(pt=>pt.map(v=>String(v).replace('.',',')).join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows],{type:'text/csv;charset=utf-8'}));a.download='Connecteurs-XY-mm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}catch(e){txt('localError',e.message)}
+}
+function describe(points,d){
+ let files=new Map(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),count=points.length;
+ points.forEach(([x,y],i)=>{
+ files.set(y,1+(files.get(y)||0));
+ for(let j=0;j<i;j++)if(Math.hypot(x-xs[j],y-ys[j])<=d)throw Error('Fixations '+(j+1)+' et '+(i+1)+' · Positions confondues ou distance inférieure ou égale au diamètre.');
+ });
+ const mean=a=>a[0]+a.reduce((s,v)=>s+(v-a[0]),0)/count;
+ let gx=mean(xs),gy=mean(ys),W=Math.max(...xs)-Math.min(...xs),H=Math.max(...ys)-Math.min(...ys),cx=Math.min(...xs)+W/2,cy=Math.min(...ys)+H/2;
+ let effective=[...files.values()].reduce((s,v)=>s+(project?Math.min(v,6):v),0);
+ return {points,count,files,gx,gy,W,H,cx,cy,effective,capped:effective<count}
+}
+function orient(x,y){az=x;el=y;calc()}
+let drag=null;
+$('plot').onpointerdown=e=>{drag=[e.clientX,e.clientY,az,el];$('plot').setPointerCapture(e.pointerId)};
+$('plot').onpointermove=e=>{if(drag)orient(Math.max(-90,Math.min(90,drag[2]+(e.clientX-drag[0])*.45)),Math.max(-80,Math.min(80,drag[3]+(e.clientY-drag[1])*.45)))};
+$('plot').onlostpointercapture=$('plot').onpointerup=()=>drag=null;
+function draw(geo,m,b,t,u,d){
+const {points,count,gx,gy,W,H,cx,cy,capped}=geo;let L=W+Math.max(76,d*3),J=H+Math.max(72,d*3),gap=num('gap'),A=az*Math.PI/180,E=el*Math.PI/180,C=Math.cos(A),S=Math.sin(A),F=Math.cos(E),B=Math.sin(E);
+let Z=t/2+gap+u,mid=m===1?(Z-t/2)/2:0,depth=Z-mid;
+let scale=Math.min(483/(L*C+2*depth*Math.abs(S)),270/(J*F+(L*Math.abs(S)+2*depth*C)*Math.abs(B)));
+function point(x,y,z){return [300+scale*(x*C+(z-mid)*S),170-scale*(y*F-((z-mid)*C-x*S)*B)]}
+let g='',P=v=>point(...v).join(','),line=(v,w,c,width=1,attr='')=>{let [x,y]=point(...v),[X,Y]=point(...w);g+='<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+width+'" '+attr+'/>'};
+function face(points,color,edge='#694a31',opacity=1){g+='<polygon points="'+points.map(P).join(' ')+'" fill="'+color+'" stroke="'+edge+'" stroke-width=".8" opacity="'+opacity+'"/>'}
+let l=L/2,j=J/2,rect=z=>[[-l,-j,z],[l,-j,z],[l,j,z],[-l,j,z]],colors=[['#edbd81','#b77a43','#d99c57'],['#9cb6c7','#526f82','#7895a8'],['#d9aa67','#936235','#bd874b']];
+function plate(z,w,color){let [front,side,top]=colors[color],x=S>0?-l:l,y=B>0?j:-j;
+face([[x,-j,z],[x,j,z],[x,j,w],[x,-j,w]],side);face([[-l,y,z],[l,y,z],[l,y,w],[-l,y,w]],top);
+face(rect(w),front,color===1?'#405b70':'#81542f',.96);
+if(color===2&&idx("board")!==2){for(let i=0;i<110;i++){let X=l*.89*Math.sin(43*i),Y=j*.92*Math.cos(i*13);line([X,Y,w],[X+l*.09*Math.cos(i),Y+j*.07*Math.sin(i),w],i%2?'#ae783e':'#f3d09d',2.4)}}
+else if(!color)for(let i=1;i<15;i++){let Y=j*(i/7.5-1);line([-l,Y,w],[l,Y+Math.sin(i)*j*.03,w],'#db9e60',.8)}
+}
+
+function rods(z,w){for(let [px,py] of points){let x=px-cx,y=py-cy,rad=Math.max(1.3,scale*d/2);
+line([x,y,z],[x,y,w],'#233b50',rad*2,'stroke-linecap="round"');line([x,y,z],[x,y,w],'#8396a3',rad*.8);
+let [X,Y]=point(x,y,w);g+='<ellipse cx="'+X+'" cy="'+Y+'" rx="'+rad*Math.max(.1,C)+'" ry="'+rad*F+'" fill="#284459" stroke="#f4f6f7" stroke-width="1"/>'}}
+function plane(z){face(rect(z),'#13bca9','#007965',.24);line([-l,j,z],[l,j,z],'#00917d',2)}
+if(m===2){plate(-Z,-Z+u,b);rods(-Z+u,-t/2);plane(-t/2-gap/2)}
+plate(-t/2,t/2,0);plane(t/2+gap/2);rods(t/2,t/2+gap);plate(Z-u,Z,b);rods(Z,Z+Math.min(5,d*.25));
+if(Math.abs(az)<89){
+if(idx('layout')&&count<=40)points.forEach(([px,py],i)=>{let [X,Y]=point(px-cx,py-cy,Z+Math.min(5,d*.25));g+='<text x="'+X+'" y="'+(Y-Math.max(8,scale*d/2+3))+'" text-anchor="middle" font-size="13" fill="#192d3e">'+(i+1)+'</text>'});
+let [X,Y]=point(gx-cx,gy-cy,Z+Math.min(5,d*.25));
+g+='<g transform="translate('+X+' '+Y+')"><circle r="7" stroke="white" stroke-width="3" fill="none"/><path d="M-11 0H11 M0 -11V11" stroke="#a02418" stroke-width="2"/><text x="10" y="16" font-size="16" font-weight="bold" fill="#a02418">'+(capped?'C':'G')+'</text></g>'}
+g+='<g font-size="14" font-weight="600" fill="#214457">';for(let [name,v,col] of [['X',[1,0,0],'#aa4528'],['Y',[0,1,0],'#007762'],['Z',[0,0,1],'#205e9a']]){let [x,y]=point(...v),[X,Y]=point(0,0,0),dx=(x-X)/scale,dy=(y-Y)/scale;if(Math.hypot(dx,dy)>.15)g+='<path d="M48 291 l'+dx*28+' '+dy*28+'" stroke="'+col+'" stroke-width="2.5"/><text x="'+(43+dx*40)+'" y="'+(296+dy*40)+'" fill="'+col+'">'+name+'</text>'}
+$('plot').innerHTML=g+'<text x="300" y="346" text-anchor="middle">Portées entre axes · '+fmt(W)+' × '+fmt(H)+' mm</text></g>';
+}
+const rounded=v=>v===null?'—':v>0&&v<1?'< 1':Math.round(v).toLocaleString('fr-FR');
+function playData(d,t){
+ const choice=idx('play');
+ $('playBox').hidden=!choice;$('slide').hidden=choice!==1;$('bores').hidden=choice!==2;
+ txt('slipInfo','');txt('playError','');$('play').options[2].disabled=t>1;
+ if(!choice)return {gap:0};
+ if(choice===2&&t>1)throw Error('Choisir un jeu effectif ou une fixation de type broche ou boulon.');
+ function read(id,optional=false){
+ const s=String($(id).value).trim();
+ if(optional&&!s)return null;
+ if(!/^(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)$/.test(s)||!Number.isFinite(num(id)))throw Error('Vérifier la saisie du jeu, des perçages et des amplitudes. Les valeurs doivent être numériques et positives ou nulles.');
+ return num(id)
+ }
+ let gap;
+ if(choice===2){let h1=read('hole1'),h2=read('hole2');if(h1<d||h2<d)throw Error('Chaque diamètre de trou doit être au moins égal au diamètre de la tige.');gap=((h1-d)+(h2-d))/2}
+ else gap=read('slip');
+ coursePicture(gap);txt('slipInfo','Course libre par interface = '+fmt(gap)+' mm. '+(choice===2?'Tige centrée, somme des deux jeux radiaux.':'Course totale avant contact dans un sens, commune à toutes les fixations.'));
+ if(!gap)return {gap:0};
+ const [ux,uy,theta]=['uxRef','uyRef','angRef'].map(id=>read(id,true));
+ 
+ if([ux,uy,theta].includes(0))txt('playError','À déplacement nul, la raideur sécante est indéterminée. La direction reste vide.');
+ return {gap,ux:ux||null,uy:uy||null,theta:theta||null}
+}
+const reduction=(gap,u)=>!gap?1:u===null?null:u<=gap?0:(u-gap)/u;
+const acNumber=v=>v.toLocaleString('fr-FR',{useGrouping:false,maximumSignificantDigits:9});
+async function copyAC(button){
+ const cell=button.closest('tr').cells[2],number=button.dataset.precise;
+ try{await navigator.clipboard.writeText(number);txt('copyMsg',button.dataset.key+' · '+number+' copié.')}
+ catch{const field=document.createElement('input');txt('copyMsg','Copier la valeur précise avec Ctrl+C ou ⌘C.');field.value=number;$('copyMsg').appendChild(field);field.focus();field.select()}
+}
+function acord(kx,ky,kr,f,metal,active,coupled,capped){
+const orientation=idx('axes'),mode=idx('mode'),unit=idx('acUnit'),factor=[1,1,.001,1,1000,.01,.1][unit],label=['kN/m','N/mm','kN/mm','daN/cm','N/m','kN/cm','daN/mm'][unit];
+const state=(project?'Projet 2025':'NF 2005 + A1/A2')+(metal?' · acier × '+f:'');
+txt('acState',state);
+if(!orientation){txt('acHelp','Sélectionner le plan et la direction du fil pour afficher les six champs de l’appui.');return}
+if(kx===null&&ky===null&&kr===null){txt('acHelp','Aucune amplitude de référence disponible pour les ressorts. Les résultats suivant F restent accessibles dans la rubrique Effort F et fil du bois.');return}
+const [along,across,normal]=['','012','102','021','201','120','210'][orientation].split('').map(Number);
+let values=Array(6).fill(null),names=Array(6).fill('Hors modèle 2D');
+values[along]=kx===null?null:kx*factor;values[across]=ky===null?null:ky*factor;values[normal+3]=coupled?null:kr;
+names[along]='Parallèle au fil';names[across]='Perpendiculaire au fil';names[normal+3]=kr===null?'Rotation indéterminée':'Rotation estimée';
+if(kx===null)names[along]='Course X manquante';if(ky===null)names[across]='Course Y manquante';if(coupled)names[normal+3]='Rotation couplée';
+txt('primary',mode?'ELU à saisir':'ELS à saisir');txt('compare',mode?'ELS repère':'ELU repère');
+txt('acHelp',(mode?'ELU manuel · Seulement si ACORD ne réduit pas déjà ce ressort.':'ELS instantané · Pour le calcul de service ou une conversion ELU automatique confirmée.')+(capped?' Plus de six organes par file. Rotation non calculée.':'')+(active?' Jeu actif. Vérifier les amplitudes de chaque état et ne pas cumuler les réductions. Les zéros avant contact ne sont pas copiables.':'')+(coupled?' Rotation couplée à la translation. Étudier la liaison complète.':''));
+$('acRows').innerHTML=values.map((v,i)=>{
+let key=['KU','KV','KW','KTx','KTy','KTz'][i],title=key+' · '+'XYZXYZ'[i],a=v===null?'—':rounded(v/(mode?1.5:1)),b=v===null?'—':rounded(v/(mode?1:1.5));
+return '<tr class="'+(v===null?'grey':'')+'"><td>'+title+'</td><td>'+names[i]+'</td><td class="num">'+a+'</td><td>'+b+'</td><td>'+(i<3?label:'kN·m/rad')+'</td><td class="copyCol">'+(v===null||active&&v===0?'':'<button class="copy" data-precise="'+acNumber(v/(mode?1.5:1))+'" data-key="'+key+'" onclick="copyAC(this)" aria-label="Copier '+key+'">Copier</button>')+'</td></tr>'}).join('');
+txt('difference','Aux mêmes amplitudes, la raideur ELU initiale vaut ⅔ de l’ELS. Copie avec la précision de calcul utile. Les nombres copiés ne contiennent ni unité ni séparateur de milliers.');
+$('acBlock').hidden=false
+}
+function calc(){
+$('forceResult').hidden=true;txt('forceHint','Compléter les données de la liaison pour obtenir Kα.');anglePicture();coursePicture();
+$('impact').hidden=true;txt('playError','');$('playBox').hidden=!idx('play');$('slide').hidden=idx('play')!==1;$('bores').hidden=idx('play')!==2;$('play').options[2].disabled=idx('type')>1;
+$('acBlock').hidden=true;$('acRows').innerHTML='';txt('acState','');txt('copyMsg','');txt('acHelp','Calcul indisponible. Vérifier les paramètres de l’assemblage ci-dessus.');
+const b=idx('mat'),metal=b===1,panel=b===2,t=idx('type'),sc=idx('sc'),u=idx('units'),st=t>=8,ring=t>=5&&t<=7;
+for(let [id,show] of Object.entries({wood:!b,second:!b,panel,panelrho:panel,fix:metal,other:!metal,core:project&&t===4,psiBox:!project}))$(id).hidden=!show;
+for(let [id,key] of [['c1','r'],['c2','s']]){let value=$(id).selectedOptions[0].dataset.rho;$(key).readOnly=!!value;if(value)$(key).value=value}
+for(let id of ['k','l'])$(id).readOnly=sc!==3;
+if(sc!==3){$('k').value=[.6,.8,2][sc];$('l').value=panel?([[1.5,2.25],[2.25],[.8,1,2.5],[2.25,3],[1.5,2.25]][idx('board')][sc]??''):$('k').value}
+txt('diam',ring?'Ø connecteur':st?'Ø jambe':'Diamètre d');
+let [d,d1,m,r,s,n,q,a,h,k,l,psi,T,U]=['d','d1','m','r',panel?'rp':'s','nx','ny','a','h','k','l','psi','t1','t2'].map(num);
+let side=['Bois 2','Acier','Panneau'][b];
+txt('stack',(m===2?side+' / ':'')+'Bois 1 / '+side+(m===2?' · faces extérieures solidaires et identiques.':''));
+txt('steel',project?'Plaque extérieure ≥ d et conditions du § 11.2.3.2(8) à confirmer avant × 2. Voir les explications ci-dessous.':'§ 7.1(3) · doublement facultatif, à justifier sur le détail réel.');
+$('factor').options[1].disabled=project&&U<d;if(project&&U<d)$('factor').value='1';
+$('a').disabled=n===1;$('h').disabled=q===1;if(n===1)a=0;if(q===1)h=0;
+$('plot').innerHTML='';txt('count','');txt('err','');$('out').hidden=true;
+let free=idx('layout')===1;
+$('regular').hidden=free;$('manual').hidden=!free;$('geometry').hidden=true;txt('acG','');txt('localError','');$('auditBody').innerHTML='';
+function stop(msg){txt('err',msg);txt('localError',msg)}
+if(![d,T,U].every(v=>v>0&&v<1e5))return stop('Diamètre et épaisseurs positifs requis.');
+let geo;
+try{geo=describe(free?freeXY():gridXY(n,q,a,h),d)}catch(e){return stop(e.message)}
+const {points,count,files,gx,gy,capped}=geo;
+draw(geo,m,b,T,U,d);
+txt('count',count+' fixation(s) · '+m+' plan(s) par fixation · '+$('stack').textContent);
+$('geometry').hidden=false;
+let center=(capped?'Centre géométrique C':'Centre de rigidité G')+' · X = '+acNumber(gx)+' mm · Y = '+acNumber(gy)+' mm';
+txt('center',center);
+txt('files',files.size+' file(s) parallèle(s) à X · '+Math.max(...files.values())+' fixation(s) au maximum par file.'+(free&&project?' Une file regroupe les Y exactement identiques. Vérifier les files décalées ou presque alignées avant utilisation.':'')+(capped?' Plafonnement actif. G et Kθ indéterminés.':''));
+if(st&&!panel||ring&&b)return stop('Dans cet outil, les agrafes sont réservées au bois-panneau et les connecteurs surfaciques au bois-bois.');
+if(m===2&&t>=2&&t<=4||m===2&&st)return stop('Le mode double est limité ici aux broches, boulons et connecteurs disposés sur les deux interfaces. Pour des fixations indépendantes, étudier chaque face séparément.');
+if(![r,metal?r:s].every(v=>v>0&&v<3000))return stop('Renseigner la masse volumique moyenne en kg/m³ pour chaque matériau à base de bois.');
+if(project&&t===4&&!(d1>0&&d1<d))return stop('Indiquer le diamètre intérieur du filetage d₁, inférieur à d.');
+if(!(k>0&&k<100&&(metal||l>0&&l<100)))return stop('Coefficient de fluage manquant ou classe de service non couverte pour ce produit.');
+if(!project&&(!$('psi').value.trim()||!(psi>=0&&psi<=1)))return stop('ψ₂ doit être compris entre 0 et 1.');
+let rho=metal?r:Math.sqrt(r*s),f=metal?num('factor'):1,c=2*(metal?k:Math.sqrt(k*l)),B=rho**1.5;
+let rule=t===3&&project?2:t===3||t===4&&!project?0:t===9&&!project?8:t;
+let base=[B*d/23,B*d/23,B*d**.8/30,0,60*d1**1.7*(rho/420)**1.1,rho*d/2,1.5*rho*d/4,rho*d/2,B*d**.8/80,B*d/60][rule];
+let formula=['ρ¹·⁵ d / 23','ρ¹·⁵ d / 23','ρ¹·⁵ d⁰·⁸ / 30','','60 d₁¹·⁷ (ρ/420)¹·¹','ρ dcon / 2','1,5 ρ dcon / 4','ρ dcon / 2','ρ¹·⁵ d⁰·⁸ / 80','ρ¹·⁵ d / 60'][rule];
+let legs=project&&st?2:1,x=base*m*f*legs,y=project?x/2:x,N=geo.effective;
+let play;
+try{play=playData(d,t)}catch(e){txt('playError',e.message);return stop(e.message)}
+const {gap,ux,uy,theta}=play,active=gap>0,fx=reduction(gap,ux),fy=reduction(gap,uy),hasR=!capped&&(!active||theta!==null);
+const KX=fx===null?null:x*N*fx,KY=fy===null?null:y*N*fy;
+let R=0,R0=0,engaged=0,mx=0,my=0,arm=0;
+$('auditBody').innerHTML=points.map(([px,py],i)=>{
+ const dx=px-gx,dy=py-gy,radius=Math.hypot(dx,dy),weight=hasR?reduction(gap,active?theta*radius/1000:1):0,original=x*dy*dy+y*dx*dx,term=weight*original;
+ R0+=original;R+=term;mx+=weight*dx;my+=weight*dy;arm+=weight*radius;if(weight>0&&radius>0)engaged++;
+ return '<tr><td>'+(i+1)+'</td>'+[px,py,dx,dy].map(v=>'<td>'+acNumber(v)+'</td>').join('')+'<td>'+(!hasR?'—':rounded(term/1e6))+'</td></tr>'
+}).join('');
+const coupled=active&&hasR&&Math.hypot(mx,my)>1e-8*arm;
+const loss=v=>v===null?'—':Math.round((1-v)*100)+' %';
+$('impact').hidden=!active;
+txt('loss','Jeu de '+fmt(gap)+' mm · Baisse de Kx '+loss(fx)+' · Ky '+loss(fy)+' · Kθ '+loss(hasR&&R0>0?R/R0:null));
+txt('contacts',(hasR?engaged+' fixation(s) sur '+count+' contribuent en rotation. ':'')+(coupled?'Rotation autour de G bloqué en translation uniquement. Un effort résultant apparaît. ':'')+([fx,fy].includes(0)||hasR&&R===0&&R0>0?'Jeu non rattrapé dans une ou plusieurs directions. ':'')+([fx,fy].includes(null)||!hasR?'Les tirets indiquent les résultats indisponibles. Le calcul suivant F reste indépendant.':''));
+txt('detailNote',!hasR&&!capped?'Rotation de référence manquante.':capped?'Coordonnées en mm par rapport à C. La répartition des raideurs est indéterminée.':'Distances en mm. ΔX = X − XG et ΔY = Y − YG. Chaque contribution inclut la fraction de course après contact. Somme ELS = '+rounded(R/1e6)+' kN·m/rad.');
+txt('acG',capped?'Position de G indéterminée. Les translations seules ne définissent pas une liaison découplée.':center+' dans le repère local de saisie. Si le nœud est décalé, représenter l’excentrement avant d’appliquer ces ressorts.');
+let [tr,rot]=$('units').value.split(' et '),A=[1,1,.001,1][u],D=[1e6,1,1e6,1e4][u];
+directionCalc(x*N,gap,A,tr,capped);
+txt('edition',project?'PROJET 2025 · TAB. 11.12':'NF 2005 + A1/A2 · TAB. 7.1');
+$('head').innerHTML='<tr><th>Analyse</th><th>Kx<br>'+tr+'</th><th>Ky<br>'+tr+'</th><th>Kθ estimé<br>'+rot+'</th></tr>';
+const showK=(v,factor)=>v===null?'—':rounded(v*factor);
+$('rows').innerHTML=(active?'<tr class="baseline"><td>ELS sans jeu</td><td>'+rounded(x*N*A)+'</td><td>'+rounded(y*N*A)+'</td><td>'+(capped?'—':rounded(R0/D))+'</td></tr>':'')+[active?'ELS avec jeu':'ELS instantané','ELU initial','ELS final','ELU final'].map((title,i)=>{let z=[1,1.5,1+c,1.5*(1+(project?1:psi)*c)][i];return '<tr><td>'+title+'</td><td>'+showK(KX,A/z)+'</td><td>'+showK(KY,A/z)+'</td><td>'+(!hasR?'—':rounded(R/D/z))+'</td></tr>'}).join('');
+txt('info','Après contact, par fixation à l’ELS • kₓ = '+rounded(x)+' et kᵧ = '+rounded(y)+' N/mm. Effectif de translation = '+N+'. kdef de liaison = '+fmt(c)+'.');
+txt('formula',(metal?'ρ = ρ bois': 'ρ = √('+fmt(r)+' × '+fmt(s)+')')+' = '+fmt(rho)+' kg/m³. K₀ = '+formula+' = '+rounded(base)+' N/mm par plan et par '+(legs===2?'jambe':'fixation')+'. Kx sans jeu = K₀ × '+N+' × '+m+(metal?' × '+f:'')+(legs===2?' × 2 jambes':'')+' en N/mm.');
+txt('warn',(capped?'File plafonnée à 6 en translation. Rotation indéterminée. ':count===1?'Rotation libre dans ce modèle. ':'')+(active?'Raideurs sécantes aux amplitudes saisies. Ne pas ajouter le jeu une seconde fois. ':t===1?'Boulons • vérifier le jeu de perçage. ':'Jeu nul. ')+(metal&&project&&U<d?'Plaque plus mince que d. Doublement désactivé. ':metal&&f===2?'Doublement retenu sous votre responsabilité. ':'')+(panel?'Vérifier la fiche du panneau et la pénétration des fixations. ':'')+(t===4&&!project?'NF applicable ici aux tire-fonds uniquement. ':'')+(metal&&!project?'Fluage bois-acier estimé avec 2 kdef bois. ':''));
+$('out').hidden=false;acord(KX,KY,hasR?R/1e6:null,f,metal,active,coupled,capped)}
+let auditWasOpen=false;
+window.addEventListener('beforeprint',()=>{auditWasOpen=$('audit').open;if(idx('layout'))$('audit').open=true});
+window.addEventListener('afterprint',()=>{$('audit').open=auditWasOpen});
+switchTo(false)
+</script></html>
